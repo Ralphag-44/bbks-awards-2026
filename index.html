@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BBKS Awards 2026</title>
+  <meta name="theme-color" content="#060508">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Montserrat:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/room.css">
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/rpg.css">
+</head>
+<body>
+  <!-- Camadas de fundo -->
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="beams" aria-hidden="true">
+    <div class="beam beam-l"></div>
+    <div class="beam beam-r"></div>
+    <div class="beam beam-c"></div>
+  </div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- Marca -->
+    <header class="brand">
+      <div class="crest">
+        <div class="rays"></div>
+        <svg class="trophy" viewBox="0 0 64 80" aria-hidden="true">
+          <defs>
+            <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff6cf"/>
+              <stop offset=".35" stop-color="#e8c25a"/>
+              <stop offset=".7" stop-color="#b8862b"/>
+              <stop offset="1" stop-color="#f3d78a"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#g-gold)" d="M14 4h36v6h10c0 12-6 20-15 22-2 6-6 10-10 11v9h8c3 0 5 2 5 5v3H16v-3c0-3 2-5 5-5h8v-9c-4-1-8-5-10-11C10 30 4 22 4 10h10V4zm-5 10c1 7 4 12 9 14-2-4-3-9-4-14H9zm46 0h-5c-1 5-2 10-4 14 5-2 8-7 9-14z"/>
+          <rect fill="url(#g-gold)" x="12" y="66" width="40" height="10" rx="2"/>
+          <path fill="#fff8dd" opacity=".55" d="M20 8h4c0 12 2 20 6 26-6-3-10-12-10-26z"/>
+        </svg>
+      </div>
+
+      <p class="eyebrow">Cerimônia Oficial</p>
+      <h1 class="title" aria-label="BBKS Awards">
+        <span class="title-main" data-split>BBKS</span>
+        <span class="title-sub" data-split>AWARDS</span>
+      </h1>
+      <div class="year">
+        <span class="year-line"></span>
+        <span class="year-num">2026</span>
+        <span class="year-line"></span>
+      </div>
+    </header>
+
+    <!-- Cartão interativo -->
+    <section class="card" id="card">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div class="sheen"></div>
+
+      <div class="steps">
+        <!-- Passo 1: nome -->
+        <form class="step active" id="step-name" autocomplete="off" novalidate>
+          <p class="kicker" style="--d:0">✦ Lista de convidados ✦</p>
+          <h2 class="heading" style="--d:1">Quem está no<br><em>tapete vermelho?</em></h2>
+          <p class="lead" style="--d:2">Digite seu nome para encontrar seu convite.</p>
+
+          <div class="field" style="--d:3">
+            <input id="name-input" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder=" " spellcheck="false" autocapitalize="words" maxlength="40" required>
+            <label for="name-input">Seu nome</label>
+            <span class="bar"></span>
+          </div>
+
+          <button class="btn-gold" type="submit" style="--d:4">
+            <span class="btn-label">Entrar</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p class="feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Passo 2: pergunta-chave -->
+        <form class="step" id="step-key" autocomplete="off" novalidate>
+          <p class="kicker" style="--d:0">✦ Convite encontrado ✦</p>
+          <p class="hello" style="--d:1">Boa noite, <strong id="guest-name">—</strong></p>
+          <h2 class="question" id="guest-question" style="--d:2">—</h2>
+
+          <div class="field" style="--d:3">
+            <input id="key-input" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder=" " spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="80" required>
+            <label for="key-input">Sua resposta</label>
+            <span class="bar"></span>
+          </div>
+
+          <button class="btn-gold" type="submit" style="--d:4">
+            <span class="btn-label">Abrir convite</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p class="feedback" role="status" aria-live="polite"></p>
+          <button class="link-back" type="button" id="back-btn" style="--d:5">← Não sou eu</button>
+        </form>
+
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>★</span> Evento exclusivo para membros BBKS <span>★</span>
+    </footer>
+  </main>
+
+  <!-- Sala de votação (tematizada por pessoa) -->
+  <div class="room" id="room" hidden>
+    <div class="room-bg" aria-hidden="true"></div>
+
+    <header class="room-top">
+      <div class="room-brand"><b>BBKS</b> Awards <span>2026</span></div>
+      <div class="room-right">
+        <span class="room-user" id="room-user"></span>
+        <button type="button" class="room-exit" id="room-exit">Sair</button>
+      </div>
+      <div class="room-progress"><span></span></div>
+    </header>
+
+    <div class="master-bar" id="master-bar" hidden>
+      <span class="master-tag">Mestre</span>
+      <label>Ver como <select id="m-guest"></select></label>
+      <label>Tela <select id="m-screen"></select></label>
+    </div>
+
+    <main class="room-stage" id="room-stage"></main>
+
+    <nav class="room-nav">
+      <p class="r-hint" id="r-hint" role="status" aria-live="polite"></p>
+      <div class="room-nav-row">
+        <button type="button" class="r-btn ghost" id="r-back"><span>Voltar</span></button>
+        <span class="r-status" id="r-status"></span>
+        <button type="button" class="r-btn" id="r-next"><span>Próxima</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="assets/js/particles.js"></script>
+  <script src="assets/js/vault-data.js"></script>
+  <script src="assets/js/vault.js"></script>
+  <script src="assets/js/themes.js"></script>
+  <script src="assets/js/pacote.js"></script>
+  <script src="assets/js/contract.js"></script>
+  <script src="assets/js/rpg.js"></script>
+  <script src="assets/js/room.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

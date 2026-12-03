@@ -1,0 +1,396 @@
+/* =========================================================
+   Ecos do Caos e da Harmonia — pergunta do RPG.
+   Mesma interface em todos os temas (por isso os seletores
+   começam com #room: vencem as regras dos temas).
+   ========================================================= */
+
+/* ---------- cenário (aparece por cima do fundo do tema) ---------- */
+.rpg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .9s ease, visibility 0s .9s;
+}
+#room.rpg-mode .rpg-scene { opacity: 1; visibility: visible; transition: opacity .9s ease, visibility 0s; }
+.rpg-scene > * { position: absolute; }
+.rs-sky {
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 14%, rgba(220, 225, 255, .35), transparent 22%),
+    radial-gradient(ellipse at 50% 110%, rgba(150, 70, 200, .45), transparent 60%),
+    linear-gradient(#0a0c2c 0%, #18185a 40%, #2b2068 68%, #3d2470 100%);
+}
+.rs-sky::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 26% 8%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 41% 22%, #fff, transparent), radial-gradient(1px 1px at 57% 12%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 66% 30%, #fff, transparent), radial-gradient(1px 1px at 91% 34%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 7% 40%, #fff, transparent), radial-gradient(1px 1px at 35% 38%, #fff, transparent);
+  opacity: .7;
+}
+.rs-moon {
+  right: 12%; top: 6%;
+  width: clamp(90px, 11vw, 150px); aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #fbfbff 0 30%, #e3e6f7 60%, #c3c8e6 100%);
+  box-shadow: 0 0 40px 10px rgba(210, 215, 255, .5), 0 0 140px 50px rgba(140, 150, 255, .25);
+}
+.rs-moon::after { content: ''; position: absolute; left: 24%; top: 34%; width: 30%; height: 24%; border-radius: 50%; background: rgba(150, 155, 200, .3); box-shadow: 30px 22px 0 -4px rgba(150, 155, 200, .22); }
+.rs-far { inset: 0; width: 100%; height: 100%; }
+.rs-chaos { bottom: 0; height: 92vh; width: auto; overflow: visible; }
+.rs-chaos.l { left: -20px; }
+.rs-chaos.r { right: -20px; }
+.rs-chaos path {
+  fill: none;
+  stroke: #6d2fc9;
+  stroke-width: 14;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px #b06bff) drop-shadow(0 0 26px rgba(160, 80, 255, .6));
+  opacity: .78;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rsSway 7s ease-in-out infinite;
+}
+.rs-chaos path + path { stroke-width: 8; opacity: .55; animation-duration: 9s; animation-delay: -3s; }
+@keyframes rsSway { 50% { transform: rotate(3deg) scaleY(1.03); } }
+.rs-petals { inset: 0; }
+.rs-petals i {
+  position: absolute; left: var(--x); top: -30px;
+  width: var(--s); height: var(--s);
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #ffd6e6, #f39bc0);
+  opacity: .85;
+  animation: rsFall var(--t) var(--dl) linear infinite;
+}
+@keyframes rsFall {
+  0% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(var(--sw), 55vh) rotate(200deg); }
+  100% { transform: translate(calc(var(--sw) * -.4), 110vh) rotate(420deg); }
+}
+.rs-vignette { inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 50%, rgba(5, 4, 20, .6)); }
+
+/* ---------- variáveis e tipografia da tela ---------- */
+#room .screen-rpg {
+  --m1: #e9c25a; --m2: #b9a4ff; --m3: #e0505a; --m-ink: #160f33;
+  --r-ink: #f3e9ff;
+  --r-accent: #e9c25a;
+  --r-card: rgba(26, 20, 70, .86);
+  --r-line: rgba(233, 194, 90, .45);
+  --gold: #e9c25a;
+  color: #f3e9ff;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* ---------- cabeçalho como capa ---------- */
+#room .screen-rpg .q-head {
+  position: relative;
+  padding: 26px 24px 20px 112px;
+  border: 1px solid rgba(233, 194, 90, .6);
+  border-radius: 6px;
+  background: linear-gradient(165deg, rgba(20, 18, 66, .88), rgba(48, 26, 92, .82));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 4px rgba(14, 10, 40, .7), inset 0 0 0 5px rgba(233, 194, 90, .25), 0 20px 50px -18px rgba(0, 0, 0, .9), 0 0 40px -10px rgba(160, 80, 255, .5);
+  text-align: left;
+  clip-path: none;
+  transform: none;
+}
+#room .screen-rpg .q-head::before, #room .screen-rpg .q-head::after { content: none; }
+.rpg-ribbon {
+  position: absolute; left: 18px; top: -8px;
+  width: 74px;
+  padding: 12px 4px 26px;
+  background: linear-gradient(#5a2f8f, #3e1f6e);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  color: #fff;
+  font: 600 .95rem/1.15 'Cormorant Garamond', Georgia, serif;
+  text-align: center;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .4);
+}
+#room .screen-rpg .kicker-r { margin: 0 0 4px; color: #c9b8ff; font: 600 .78rem/1 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase; text-shadow: none; }
+.rpg-series {
+  margin: 2px 0 0;
+  font: 900 clamp(1.5rem, 4.2vw, 2.45rem)/1.05 'Cinzel Decorative', 'Cinzel', serif;
+  color: #f8e4f3;
+  text-shadow: 0 2px 0 #2b0f45, 0 -1px 0 #2b0f45, 2px 0 0 #2b0f45, -2px 0 0 #2b0f45, 0 0 22px rgba(205, 130, 255, .7);
+}
+.rpg-jp { margin: 6px 0 12px; font: 600 1.05rem/1 'Noto Serif JP', serif; letter-spacing: .14em; color: #f3eaff; text-shadow: 0 0 10px rgba(205, 130, 255, .6); }
+#room .screen-rpg .q-title {
+  margin: 0;
+  font: 700 clamp(1.25rem, 3.2vw, 1.7rem)/1.15 'Cinzel', serif;
+  letter-spacing: .04em;
+  text-transform: none;
+  color: var(--gold);
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 0;
+  background: none;
+  filter: none;
+  text-shadow: 0 0 14px rgba(233, 194, 90, .35);
+  transform: none;
+}
+#room .screen-rpg .q-title::before, #room .screen-rpg .q-title::after { content: none; }
+#room .screen-rpg .q-desc { margin: 6px 0 0; font: italic 500 1.12rem/1.35 'Cormorant Garamond', serif; color: #e8dcff; text-shadow: none; }
+#room .screen-rpg .q-podium { margin-top: 16px; }
+#room .screen-rpg .pod {
+  border: 1px solid rgba(233, 194, 90, .35);
+  border-radius: 4px;
+  background: rgba(10, 8, 34, .55);
+  color: #f3e9ff;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  box-shadow: none;
+  transform: none;
+  clip-path: none;
+}
+#room .screen-rpg .pod-m { border-radius: 3px; color: var(--m-ink); font-family: 'Cinzel', serif; }
+
+/* ---------- cartas dos personagens ---------- */
+#room .screen-rpg .opts { gap: 12px; }
+#room .screen-rpg .opt {
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  min-height: 84px;
+  padding: 12px 14px 12px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(233, 194, 90, .5);
+  border-radius: 6px;
+  background: linear-gradient(100deg, rgba(28, 22, 78, .92), rgba(52, 30, 102, .86));
+  color: #f3e9ff;
+  box-shadow: inset 0 0 0 3px rgba(12, 9, 36, .65), inset 0 0 0 4px rgba(233, 194, 90, .18), 0 12px 30px -14px rgba(0, 0, 0, .9);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  clip-path: none;
+  font-family: 'Cormorant Garamond', serif;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), border-color .3s, box-shadow .35s, filter .5s;
+}
+#room .screen-rpg .opt::before, #room .screen-rpg .opt::after { content: none; }
+#room .screen-rpg .opt:hover, #room .screen-rpg .opt.play {
+  transform: translateY(-3px);
+  border-color: #f0cd6e;
+  background: linear-gradient(100deg, rgba(34, 26, 92, .95), rgba(64, 34, 120, .9));
+  box-shadow: inset 0 0 0 3px rgba(12, 9, 36, .65), inset 0 0 0 4px rgba(233, 194, 90, .35), 0 16px 36px -14px rgba(0, 0, 0, .9), 0 0 30px -6px rgba(170, 90, 255, .65);
+}
+#room .screen-rpg .opt.ranked {
+  border-color: var(--mc);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--mc) 22%, rgba(28, 22, 78, .95)), rgba(52, 30, 102, .9) 60%);
+  box-shadow: inset 0 0 0 3px rgba(12, 9, 36, .6), inset 0 0 0 4px color-mix(in srgb, var(--mc) 55%, transparent), 0 0 28px -6px var(--mc);
+}
+#room .screen-rpg .opt > :not(.rpg-fx):not(.opt-rank) { position: relative; z-index: 1; }
+#room .screen-rpg .opt-rank { position: absolute; z-index: 3; border-radius: 3px; font-family: 'Cinzel', serif; }
+#room .screen-rpg .opt-name { color: #f6eeff; font-size: 1rem; font-weight: 600; }
+#room .screen-rpg .opt-name::before, #room .screen-rpg .opt-name::after { content: none; }
+#room .screen-rpg .opt-name b { display: block; font: 700 1.35rem/1.1 'Cinzel', serif; letter-spacing: .03em; color: #fbf3ff; text-shadow: 0 0 12px rgba(190, 120, 255, .35); }
+#room .screen-rpg .opt-detail { margin-top: 3px; font: italic 500 1.02rem/1.25 'Cormorant Garamond', serif; color: #cdbdf0; opacity: 1; }
+#room .screen-rpg .opt-detail em { font-style: normal; font-weight: 700; color: var(--gold); }
+
+.rpg-emblem {
+  display: grid; place-items: center;
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  color: var(--gold);
+  background: radial-gradient(circle at 40% 35%, #3b2a7a, #160f3d 70%);
+  box-shadow: 0 0 0 1.5px rgba(233, 194, 90, .75), 0 0 0 5px rgba(12, 9, 36, .8), 0 0 0 6px rgba(233, 194, 90, .3);
+  transition: transform .5s cubic-bezier(.2, .9, .3, 1.3), box-shadow .4s, color .4s;
+}
+.rpg-emblem svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rpg-emblem svg .f { fill: currentColor; stroke: none; }
+#room .screen-rpg .opt:hover .rpg-emblem, #room .screen-rpg .opt.play .rpg-emblem { transform: scale(1.1) rotate(-6deg); box-shadow: 0 0 0 1.5px #f0cd6e, 0 0 0 5px rgba(12, 9, 36, .8), 0 0 22px 4px rgba(190, 110, 255, .7); }
+
+/* medalhas como selos (hanko) */
+#room .screen-rpg .opt-medals { gap: 8px; }
+#room .screen-rpg .medal-btn {
+  width: 40px; height: 40px;
+  border: 2px solid var(--mc);
+  border-radius: 6px;
+  background: rgba(10, 8, 34, .6);
+  color: var(--mc);
+  box-shadow: none;
+  filter: none;
+  opacity: .55;
+  clip-path: none;
+  -webkit-mask: none; mask: none;
+  font: 700 .8rem/1 'Cinzel', serif;
+  transform: none;
+  animation: none;
+}
+#room .screen-rpg .medal-btn::before, #room .screen-rpg .medal-btn::after { content: none; }
+#room .screen-rpg .medal-btn span { margin: 0; color: inherit; font: inherit; text-shadow: none; }
+#room .screen-rpg .medal-btn:hover { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 14px -2px var(--mc); }
+#room .screen-rpg .medal-btn.taken { opacity: .3; }
+#room .screen-rpg .medal-btn.on {
+  opacity: 1;
+  background: var(--mc);
+  color: var(--m-ink);
+  transform: rotate(-8deg) scale(1.08);
+  box-shadow: 0 0 0 3px rgba(10, 8, 34, .8), 0 0 18px var(--mc);
+  animation: rpgStamp .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes rpgStamp { 0% { transform: scale(1.8) rotate(-20deg); opacity: 0; } 100% { transform: rotate(-8deg) scale(1.08); opacity: 1; } }
+
+/* ---------- animações de cada personagem ---------- */
+.rpg-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.rpg-fx > * { position: absolute; opacity: 0; }
+#room .screen-rpg .opt:hover .rpg-fx > *, #room .screen-rpg .opt.play .rpg-fx > * { animation-play-state: running; }
+
+/* ondas psíquicas saindo do emblema, nome tremendo */
+.fx-mental .ring { left: 43px; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid rgba(200, 130, 255, .85); box-shadow: 0 0 14px rgba(200, 130, 255, .6); }
+.fx-mental .glyph { left: 46%; top: 50%; translate: -50% -50%; font: 700 4.6rem/1 'Cinzel', serif; color: rgba(200, 130, 255, .18); }
+.opt:hover .fx-mental .ring, .opt.play .fx-mental .ring { animation: rpgRing 1.6s ease-out infinite; }
+.opt:hover .fx-mental .ring:nth-child(2), .opt.play .fx-mental .ring:nth-child(2) { animation-delay: .5s; }
+.opt:hover .fx-mental .ring:nth-child(3), .opt.play .fx-mental .ring:nth-child(3) { animation-delay: 1s; }
+.opt:hover .fx-mental .glyph, .opt.play .fx-mental .glyph { animation: rpgGlyph 2.4s ease-in-out infinite; }
+@keyframes rpgRing { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(9); } }
+@keyframes rpgGlyph { 0%, 100% { opacity: 0; transform: scale(.8) rotate(-6deg); } 50% { opacity: 1; transform: scale(1.1) rotate(4deg); } }
+#room .screen-rpg .opt[data-fx="mental"]:hover .opt-name b, #room .screen-rpg .opt[data-fx="mental"].play .opt-name b { animation: rpgPsy .9s steps(2) infinite; }
+@keyframes rpgPsy { 0% { text-shadow: 2px 0 #ff5ad1, -2px 0 #5ad1ff; } 50% { text-shadow: -2px 1px #ff5ad1, 2px -1px #5ad1ff; transform: skewX(-4deg); } 100% { text-shadow: 1px 0 #ff5ad1, -1px 0 #5ad1ff; } }
+
+/* mira, clarão, traçante e buraco de bala; a carta dá um tranco */
+.fx-fuzil .cross { right: 26%; top: 50%; width: 58px; height: 58px; margin-top: -29px; }
+.fx-fuzil .cross svg { width: 100%; height: 100%; }
+.fx-fuzil .flash { left: 66px; top: 50%; width: 60px; height: 60px; margin-top: -30px; border-radius: 50%; background: radial-gradient(circle, #fff6c8 0 18%, #ffb347 40%, transparent 70%); }
+.fx-fuzil .tracer { left: 80px; right: 26%; top: 50%; height: 3px; margin-top: -1.5px; background: linear-gradient(90deg, transparent, #fff1b0 60%, #fff); box-shadow: 0 0 10px #ffd36b; transform-origin: 0 50%; }
+.fx-fuzil .hole { right: calc(26% + 23px); top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: radial-gradient(circle, #05030f 0 40%, #3a2a55 60%, transparent 72%); box-shadow: 0 0 0 1px rgba(255, 255, 255, .15); }
+.opt:hover .fx-fuzil .cross, .opt.play .fx-fuzil .cross { animation: rpgAim 1.5s ease-out both; }
+.opt:hover .fx-fuzil .flash, .opt.play .fx-fuzil .flash { animation: rpgFlash 1.5s ease-out both; }
+.opt:hover .fx-fuzil .tracer, .opt.play .fx-fuzil .tracer { animation: rpgTracer 1.5s ease-out both; }
+.opt:hover .fx-fuzil .hole, .opt.play .fx-fuzil .hole { animation: rpgHole 1.5s ease-out both; }
+@keyframes rpgAim { 0% { opacity: 0; transform: scale(2.2) rotate(-40deg); } 35% { opacity: 1; transform: scale(1) rotate(0); } 45% { transform: scale(.85); } 60%, 100% { opacity: .9; transform: scale(1); } }
+@keyframes rpgFlash { 0%, 40% { opacity: 0; transform: scale(.3); } 44% { opacity: 1; transform: scale(1.2); } 60%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes rpgTracer { 0%, 40% { opacity: 0; transform: scaleX(0); } 44% { opacity: 1; transform: scaleX(1); } 62%, 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes rpgHole { 0%, 45% { opacity: 0; transform: scale(0); } 50%, 100% { opacity: 1; transform: scale(1); } }
+#room .screen-rpg .opt[data-fx="fuzil"]:hover, #room .screen-rpg .opt[data-fx="fuzil"].play { animation: rpgRecoil .5s .62s ease-out; }
+@keyframes rpgRecoil { 0% { transform: translateY(-3px); } 20% { transform: translate(-7px, -3px) rotate(-.6deg); } 50% { transform: translate(3px, -3px); } 100% { transform: translateY(-3px); } }
+
+/* ele morreu: a carta perde a cor, o fantasma sobe, carimbo R.I.P. */
+#room .screen-rpg .opt[data-fx="morto"]:hover, #room .screen-rpg .opt[data-fx="morto"].play { filter: grayscale(1) brightness(.85); }
+#room .screen-rpg .opt[data-fx="morto"]:hover .opt-name b, #room .screen-rpg .opt[data-fx="morto"].play .opt-name b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.fx-morto .ghost { left: 26px; top: 10px; width: 34px; filter: drop-shadow(0 0 8px rgba(220, 220, 255, .8)); }
+.fx-morto .rip { right: 28%; top: 50%; margin-top: -16px; padding: 4px 12px; border: 3px double #e9e4ff; color: #e9e4ff; font: 700 1.2rem/1 'Cinzel', serif; letter-spacing: .2em; }
+.opt:hover .fx-morto .ghost, .opt.play .fx-morto .ghost { animation: rpgGhost 2.2s ease-out infinite; }
+.opt:hover .fx-morto .rip, .opt.play .fx-morto .rip { animation: rpgRip .5s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes rpgGhost { 0% { opacity: 0; transform: translate(0, 30px) scale(.6); } 25% { opacity: .95; } 100% { opacity: 0; transform: translate(40px, -40px) scale(1.1) rotate(10deg); } }
+@keyframes rpgRip { from { opacity: 0; transform: scale(2) rotate(-18deg); } to { opacity: .85; transform: rotate(-8deg); } }
+
+/* ratos atravessando a carta */
+.fx-ratos .rat { left: 0; bottom: 4px; width: 38px; filter: drop-shadow(0 0 6px rgba(200, 170, 255, .8)); }
+.opt:hover .fx-ratos .rat, .opt.play .fx-ratos .rat { animation: rpgRat 1.7s calc(var(--k) * .28s) linear infinite; }
+.fx-ratos .rat:nth-child(2) { bottom: 20px; width: 30px; }
+.fx-ratos .rat:nth-child(3) { bottom: 0; width: 44px; }
+.fx-ratos .rat:nth-child(4) { bottom: 14px; width: 26px; }
+@keyframes rpgRat {
+  0% { opacity: 1; transform: translateX(-60px) translateY(0); }
+  25% { transform: translateX(calc(25cqw)) translateY(-3px); }
+  50% { transform: translateX(calc(50cqw)) translateY(0); }
+  75% { transform: translateX(calc(75cqw)) translateY(-3px); }
+  100% { opacity: 1; transform: translateX(calc(100cqw + 20px)) translateY(0); }
+}
+#room .screen-rpg .opt[data-fx="ratos"] .rpg-fx { container-type: inline-size; }
+
+/* dinheiro (notas caindo, moedas jorrando do emblema) e cura (cruzes verdes) */
+.fx-cura .bill {
+  left: calc(14% + var(--k) * 13%); top: -30px;
+  width: 42px; height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #9fe3a0, #3f9a55 55%, #2d7a40);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), inset 0 0 0 4px rgba(30, 90, 45, .5), 0 2px 6px rgba(0, 0, 0, .4);
+  display: grid; place-items: center;
+}
+.fx-cura .bill b { width: 14px; height: 14px; border-radius: 50%; background: rgba(230, 255, 230, .85); color: #1f5e30; font: 800 .62rem/14px 'Cinzel', serif; text-align: center; }
+.fx-cura .coin {
+  left: 30px; top: 50%;
+  width: 24px; height: 24px; margin-top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c4, #f0c64e 45%, #a87b1c);
+  color: #6e4a0c;
+  font: 800 .8rem/24px 'Cinzel', serif;
+  text-align: center;
+  box-shadow: 0 0 10px rgba(255, 210, 90, .9), inset 0 0 0 1.5px rgba(255, 240, 180, .7);
+}
+.fx-cura .plus { left: calc(10% + var(--k) * 18%); bottom: -20px; color: #6dffb0; font: 800 1.4rem/1 Arial, sans-serif; text-shadow: 0 0 8px #3dffa0; }
+.opt:hover .fx-cura .bill, .opt.play .fx-cura .bill { animation: rpgBill 2.1s calc(var(--k) * .22s) ease-in infinite; }
+.opt:hover .fx-cura .coin, .opt.play .fx-cura .coin { animation: rpgCoinOut 1.3s calc(var(--k) * .12s) cubic-bezier(.25, .6, .5, 1) infinite; }
+.opt:hover .fx-cura .plus, .opt.play .fx-cura .plus { animation: rpgPlus 1.9s calc(var(--k) * .3s + .4s) ease-out infinite; }
+@keyframes rpgBill {
+  0% { opacity: 1; transform: translate(0, 0) rotate(-20deg) rotateY(0); }
+  35% { transform: translate(18px, 40px) rotate(15deg) rotateY(180deg); }
+  70% { transform: translate(-10px, 80px) rotate(-10deg) rotateY(360deg); }
+  100% { opacity: 0; transform: translate(10px, 120px) rotate(20deg) rotateY(540deg); }
+}
+@keyframes rpgCoinOut {
+  0% { opacity: 1; transform: translate(0, 0) scale(.4) rotateY(0); }
+  45% { opacity: 1; transform: translate(calc(var(--dx) * .55), var(--up)) scale(1) rotateY(360deg); }
+  100% { opacity: 0; transform: translate(var(--dx), 50px) scale(.9) rotateY(720deg); }
+}
+@keyframes rpgPlus { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-90px) scale(1.2); } }
+#room .screen-rpg .opt[data-fx="cura"]:hover .rpg-emblem, #room .screen-rpg .opt[data-fx="cura"].play .rpg-emblem { color: #ffd65e; box-shadow: 0 0 0 1.5px #ffd65e, 0 0 0 5px rgba(12, 9, 36, .8), 0 0 24px 6px rgba(255, 210, 90, .55), 0 0 40px 10px rgba(80, 255, 170, .3); animation: rpgJingle .5s ease-in-out infinite; }
+@keyframes rpgJingle { 0%, 100% { transform: scale(1.1) rotate(-8deg); } 50% { transform: scale(1.16) rotate(8deg); } }
+
+/* ensō dourado se desenha e uma flecha crava na carta */
+.fx-flecha .enso { left: 43px; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }
+.fx-flecha .enso svg { width: 100%; height: 100%; }
+.fx-flecha .enso circle { fill: none; stroke: #e9c25a; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 86 100; stroke-dashoffset: 86; filter: drop-shadow(0 0 6px rgba(233, 194, 90, .7)); transform: rotate(-70deg); transform-origin: 50% 50%; }
+.fx-flecha .arrow { left: 0; top: 50%; width: 130px; margin-top: -8px; transform-origin: 50% 50%; }
+.fx-flecha .lotus { right: 30%; top: 50%; margin-top: -22px; font-size: 2.2rem; color: rgba(255, 190, 220, .9); text-shadow: 0 0 12px rgba(255, 160, 210, .8); }
+.opt:hover .fx-flecha .enso, .opt.play .fx-flecha .enso { opacity: 1; }
+.opt:hover .fx-flecha .enso circle, .opt.play .fx-flecha .enso circle { animation: rpgEnso 1s ease-out forwards; }
+.opt:hover .fx-flecha .arrow, .opt.play .fx-flecha .arrow { animation: rpgArrow 2.4s .25s cubic-bezier(.45, .05, .4, 1) both; }
+.opt:hover .fx-flecha .lotus, .opt.play .fx-flecha .lotus { animation: rpgLotus 1s .9s ease-out both; }
+@keyframes rpgEnso { to { stroke-dashoffset: 0; } }
+@keyframes rpgArrow {
+  0% { opacity: 1; transform: translateX(-140px) rotate(0); }
+  32% { transform: translateX(calc(min(52vw, 470px) - 130px)) rotate(0); }
+  37% { transform: translateX(calc(calc(min(52vw, 470px) - 130px) - 6px)) rotate(-2deg); }
+  42% { transform: translateX(calc(min(52vw, 470px) - 130px)) rotate(1.5deg); }
+  48% { transform: translateX(calc(min(52vw, 470px) - 130px)) rotate(0); }
+  64% { transform: translateX(calc(min(52vw, 470px) - 130px)) rotate(180deg); }
+  100% { opacity: 1; transform: translateX(-160px) rotate(180deg); }
+}
+
+@keyframes rpgLotus { from { opacity: 0; transform: scale(.3) rotate(-60deg); } to { opacity: 1; transform: none; } }
+
+/* ---------- navegação e barra no modo RPG ---------- */
+#room.rpg-mode .room-nav { background: linear-gradient(to top, rgba(8, 6, 28, .92) 35%, transparent); }
+#room.rpg-mode .r-btn {
+  border: 1px solid #f0cd6e;
+  border-radius: 4px;
+  background: linear-gradient(#f0cd6e, #c99a2e);
+  color: #1a1033;
+  font: 700 .9rem/1 'Cinzel', serif;
+  letter-spacing: .08em;
+  text-transform: none;
+  box-shadow: 0 0 0 3px rgba(10, 8, 34, .7), 0 8px 22px -8px rgba(233, 194, 90, .8);
+  clip-path: none;
+  transform: none;
+}
+#room.rpg-mode .r-btn::before, #room.rpg-mode .r-btn::after { content: none; }
+#room.rpg-mode .r-btn.ghost { background: rgba(12, 9, 36, .8); color: #f0cd6e; }
+#room.rpg-mode .r-status { background: rgba(12, 9, 36, .8); color: #f0cd6e; font-family: 'Cinzel', serif; padding: 4px 12px; border-radius: 4px; }
+#room.rpg-mode .r-hint { color: #f0cd6e; text-shadow: 0 0 8px #000; background: none; }
+#room.rpg-mode .room-progress span { background: linear-gradient(90deg, #6d2fc9, #e9c25a); }
+
+@media (max-width: 640px) {
+  #room .screen-rpg .q-head { padding: 22px 16px 16px 92px; }
+  .rpg-ribbon { left: 12px; width: 62px; font-size: .8rem; padding: 10px 3px 22px; }
+  .rpg-jp { font-size: .9rem; margin-bottom: 8px; }
+  #room .screen-rpg .opt { gap: 10px; min-height: 76px; padding: 10px; }
+  .rpg-emblem { width: 46px; height: 46px; }
+  .rpg-emblem svg { width: 27px; height: 27px; }
+  #room .screen-rpg .opt-name b { font-size: 1.12rem; }
+  #room .screen-rpg .opt-detail { font-size: .92rem; }
+  #room .screen-rpg .medal-btn { width: 34px; height: 34px; font-size: .7rem; }
+  #room .screen-rpg .opt-medals { gap: 5px; }
+  .fx-mental .ring, .fx-flecha .enso { left: 33px; }
+  .rs-chaos { height: 60vh; opacity: .7; }
+  #room.rpg-mode .r-btn { font-size: .72rem; letter-spacing: .03em; white-space: normal; line-height: 1.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-petals, .rs-chaos path { animation: none; }
+}

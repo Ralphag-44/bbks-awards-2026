@@ -1,0 +1,7 @@
+# Dados privados (nomes, respostas, senha mestre). NUNCA publicar.
+privado/
+
+# Páginas de teste com endereços de envio em texto aberto (no site eles ficam dentro do cofre)
+teste-email.html
+teste-tally.html
+enviar.html
