@@ -887,9 +887,13 @@ body.in-room .cursor-glow { display: none; }
   box-shadow: 0 3px 8px rgba(0, 0, 0, .4);
   white-space: nowrap;
 }
+/* linha do topo: selo da seção + "Categoria X de Y" + carimbo, sem sobreposição */
+.has-secao .kicker-r {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 12px;
+}
 .q-secao {
   display: inline-block;
-  margin-right: 10px;
   padding: 3px 9px;
   border: 2px solid #c41e1e;
   border-radius: 4px;
@@ -899,19 +903,21 @@ body.in-room .cursor-glow { display: none; }
   letter-spacing: .12em;
   text-transform: uppercase;
   rotate: -3deg;
+  white-space: nowrap;
 }
-.has-secao .q-head { position: relative; }
-.has-secao .q-head::after {
+.has-secao .kicker-r::after {
   content: 'CONFIDENCIAL';
-  position: absolute; right: 14px; top: 10px;
-  padding: 4px 10px;
+  margin-left: auto;
+  padding: 3px 9px;
   border: 3px double #c41e1e;
   color: #c41e1e;
-  font: 900 .85rem/1 'Courier New', monospace;
+  background: rgba(255, 255, 255, .85);
+  font: 900 .72rem/1 'Courier New', monospace;
   letter-spacing: .2em;
-  rotate: 8deg;
-  opacity: .8;
-  pointer-events: none;
+  text-transform: none;
+  text-shadow: none;
+  rotate: 4deg;
+  white-space: nowrap;
 }
 
 /* ---------- urna eletrônica (igual para todos os temas) ---------- */
@@ -1050,7 +1056,7 @@ body.in-room .cursor-glow { display: none; }
   .u-marca { display: none; }
   .u-k { height: 48px; }
   .opt-lock { padding: 6px 10px; font-size: .7rem; }
-  .has-secao .q-head::after { font-size: .65rem; top: 6px; right: 8px; }
+  .has-secao .kicker-r::after { display: none; }
 }
 
 /* ---------- aviso de categoria secreta (texto vem do tema) ---------- */
@@ -1060,11 +1066,12 @@ body.in-room .cursor-glow { display: none; }
   padding: 12px 16px;
   border: 2px dashed var(--r-accent);
   border-radius: max(var(--r-radius, 6px), 4px);
-  background: var(--r-card);
+  background: color-mix(in srgb, var(--r-bg) 90%, transparent);
   color: var(--r-ink);
   font-family: var(--r-font-body);
   text-align: left;
-  box-shadow: 0 0 0 4px var(--r-card), 0 6px 18px rgba(0, 0, 0, .25);
+  text-transform: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
   animation: qSecretIn .6s .25s both cubic-bezier(.2, .9, .25, 1.2);
 }
 .q-secret b {

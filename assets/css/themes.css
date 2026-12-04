@@ -1233,3 +1233,10 @@
 [data-theme="pokemon"] .intro-how li { color: #1a2a6c; font-weight: 700; }
 [data-theme="pokemon"] .intro-how b { color: #d62a2a; }
 [data-theme="pokemon"] .intro-text { color: #fff; font-weight: 600; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+
+/* a pulseira com o nome fica no topo: o conteúdo começa abaixo dela */
+[data-theme="taylor"] .room-stage { padding-top: 100px; }
+/* o HUD de dinheiro/estrelas do GTA fica no canto de cima: no celular, empurra o conteúdo */
+@media (max-width: 700px) { [data-theme="gta6"] .room-stage { padding-top: 84px; } }
+/* no celular o globo vai para o canto, ao lado da pulseira, sem ficar atrás do título */
+@media (max-width: 700px) { [data-theme="taylor"] .d-ball { top: 56px; right: 6px; width: 50px; } }
