@@ -181,19 +181,7 @@
     return s;
   }
 
-  function screenHidden(c) {
-    const s = document.createElement('section');
-    s.className = 'screen screen-hidden';
-    s.innerHTML = `
-      <div class="hidden-icon" aria-hidden="true">⊘</div>
-      <p class="kicker-r">Pergunta não exibida</p>
-      <h2 class="q-title">${esc(c.titulo)}</h2>
-      <p class="intro-text">Esta pergunta <b>não aparece</b> para <b>${esc(viewer.nome)}</b>.</p>`;
-    return s;
-  }
-
   function screenQuestion(c) {
-    if (!visible(c)) return screenHidden(c);
     if (isUrna(c)) return screenUrna(c);
     const list = cats.filter(visible);
     const n = list.indexOf(c) + 1;
@@ -738,7 +726,15 @@
     mGuest.innerHTML = P.pessoas.map((p, i) => `<option value="${i}">${esc(p.nome)} — ${esc((THEMES[p.tema] || {}).label || p.tema)}</option>`).join('');
     fillMasterScreens();
     mGuest.onchange = () => {
+      const key = order[pos];
       viewer = P.pessoas[+mGuest.value];
+      buildOrder();
+      // continua na mesma tela se ela existir para essa pessoa; senão, na seguinte
+      pos = order.indexOf(key);
+      if (pos < 0) {
+        const ci = +key.slice(1);
+        pos = order.findIndex((k) => k === 'summary' || (k[0] === 'q' && +k.slice(1) > ci));
+      }
       applyTheme(viewer.tema);
       fillMasterScreens();
       render(1);
@@ -749,10 +745,14 @@
     mScreen.innerHTML = order.map((k, i) => {
       if (k === 'intro') return `<option value="${i}">Abertura</option>`;
       if (k === 'summary') return `<option value="${i}">Resumo + contrato</option>`;
-      const c = cats[+k.slice(1)];
-      return `<option value="${i}">${visible(c) ? '' : '⊘ '}${esc(c.titulo)}${visible(c) ? '' : ' (não exibida)'}</option>`;
+      return `<option value="${i}">${esc(cats[+k.slice(1)].titulo)}</option>`;
     }).join('');
     mScreen.value = pos;
+  }
+
+  // só entram as perguntas que a pessoa exibida vota (na prévia do mestre também)
+  function buildOrder() {
+    order = ['intro', ...cats.flatMap((c, i) => (visible(c) ? ['q' + i] : [])), 'summary'];
   }
 
   /* ---------- entrada na sala ---------- */
@@ -761,7 +761,7 @@
     typedName = name;
     cats = P.categorias;
     viewer = isMaster() ? P.pessoas[0] : { id: P.id, nome: P.nome, tema: P.tema };
-    order = ['intro', ...cats.map((_, i) => 'q' + i), 'summary'];
+    buildOrder();
     picks = loadPicks();
     sent = isMaster() ? null : store.get(`bbks26:sent:${P.id}`);
     pos = 0;
