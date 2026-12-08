@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { webcrypto as crypto } from 'node:crypto';
 
 const subtle = crypto.subtle;
-const SRC = process.argv[2] || new URL('./privado/dados.json', import.meta.url);
+const SRC = process.argv[2] || new URL('../privado/dados.json', import.meta.url);
 const OUT = new URL('./assets/js/vault-data.js', import.meta.url);
 const PEPPER = 'bbks26|';
 
