@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+/* Renderiza a abertura em MP4, quadro a quadro, com o som junto.
+   Precisa só do Google Chrome e do ffmpeg (sem npm install).
+
+   node intro/ferramentas/renderizar.mjs                 vídeo inteiro 1920×1080 → intro/saida/abertura.mp4
+   node intro/ferramentas/renderizar.mjs --previa        960×540, bem mais rápido, para conferir
+   node intro/ferramentas/renderizar.mjs --de 8 --ate 14 só um trecho (em segundos)
+   node intro/ferramentas/renderizar.mjs --quadro 12.5   só um PNG daquele instante
+   --roteiro cenas/bar                                   outro roteiro (padrão: roteiro.js)
+   opções: --trabalhadores N (Chromes em paralelo; padrão: conforme a memória livre, até 4) · --sem-som · --saida arquivo.mp4 · --crf 16
+
+   Cada quadro é calculado a partir do tempo (não de um relógio), então o
+   vídeo sai igual à prévia do estúdio, sem quadros pulados. */
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir, freemem } from 'node:os';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { servir } from './servir.mjs';
+
+const INTRO = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args[i + 1] === undefined || args[i + 1].startsWith('--') ? true : args[i + 1]; };
+const PREVIA = !!opt('previa', false);
+const QUADRO = opt('quadro', null);
+const SEM_SOM = !!opt('sem-som', false);
+// cada Chrome em 1080p com os filtros usa ~1,5 GB: abre quantos a memória livre aguenta
+const TRAB_AUTO = Math.max(1, Math.min(4, Math.floor(freemem() / 1.6e9)));
+const TRAB = Math.max(1, Number(opt('trabalhadores', TRAB_AUTO)));
+const CRF = String(opt('crf', PREVIA ? 23 : 16));
+const ESCALA = PREVIA ? 0.5 : 1;
+const CHROME = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser'].find((c) => { try { execFileSync('which', [c], { stdio: 'ignore' }); return true; } catch { return false; } });
+if (!CHROME) { console.error('✗ Chrome/Chromium não encontrado'); process.exit(1); }
+
+/* ---------- Chrome DevTools Protocol, o mínimo necessário ---------- */
+async function abreChrome() {
+  const perfil = mkdtempSync(join(tmpdir(), 'intro-chrome-'));
+  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run',
+    '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', '--window-size=1920,1080', 'about:blank'],
+  { stdio: ['ignore', 'ignore', 'pipe'] });
+  const url = await new Promise((ok, erro) => {
+    let buf = '';
+    proc.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
+    proc.on('exit', () => erro(new Error('o Chrome fechou:\n' + buf)));
+  });
+  const ws = new WebSocket(url);
+  await new Promise((ok) => (ws.onopen = ok));
+  let id = 0;
+  const pend = new Map(), ouv = [];
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pend.has(m.id)) { const [ok, erro] = pend.get(m.id); pend.delete(m.id); m.error ? erro(new Error(m.error.message)) : ok(m.result); } else ouv.forEach((f) => f(m));
+  };
+  const envia = (method, params = {}, sessionId) => new Promise((ok, erro) => { const i = ++id; pend.set(i, [ok, erro]); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
+  const { targetId } = await envia('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await envia('Target.attachToTarget', { targetId, flatten: true });
+  const pag = (m, p) => envia(m, p, sessionId);
+  const erros = [];
+  ouv.push((m) => {
+    if (m.sessionId !== sessionId) return;
+    if (m.method === 'Runtime.exceptionThrown') erros.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') erros.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+  });
+  await pag('Runtime.enable');
+  await pag('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  const avalia = async (expression) => {
+    const r = await pag('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  };
+  return {
+    pag, avalia, erros,
+    async abre(endereco) {
+      await pag('Page.navigate', { url: endereco });
+      for (let i = 0; i < 300; i++) {
+        if (await avalia('!!(window.__intro && window.__intro.pronto)').catch(() => false)) return;
+        if (erros.length) throw new Error('erro na página:\n  ' + erros.join('\n  '));
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      throw new Error('a página não ficou pronta em 30 s');
+    },
+    async foto(t, formato = 'jpeg') {
+      await avalia(`__intro.seek(${t})`);
+      const r = await pag('Page.captureScreenshot', { format: formato, quality: formato === 'jpeg' ? 95 : undefined, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: ESCALA } });
+      return Buffer.from(r.data, 'base64');
+    },
+    fecha() { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(perfil, { recursive: true, force: true }), 500); },
+  };
+}
+
+function ffmpeg(argumentos) {
+  const p = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...argumentos], { stdio: ['pipe', 'inherit', 'inherit'] });
+  p.fim = new Promise((ok, erro) => p.on('exit', (c) => (c ? erro(new Error('ffmpeg falhou (' + c + ')')) : ok())));
+  return p;
+}
+
+/* ---------- principal ---------- */
+const srv = await servir(0, { recarga: false });
+const ROTEIRO = String(opt('roteiro', 'roteiro')).replace(/\.js$/, '');
+const BASE = ROTEIRO === 'roteiro' ? 'abertura' : ROTEIRO.split('/').pop();
+const ENDERECO = `http://127.0.0.1:${srv.address().port}/index.html?render&roteiro=${encodeURIComponent(ROTEIRO)}`;
+const SAIDA_DIR = join(INTRO, 'saida');
+mkdirSync(SAIDA_DIR, { recursive: true });
+const limpa = [];
+const sai = (c) => { limpa.forEach((f) => f()); srv.close(); process.exit(c); };
+process.on('SIGINT', () => sai(130));
+
+try {
+  const c0 = await abreChrome();
+  limpa.push(() => c0.fecha());
+  await c0.abre(ENDERECO);
+  const { duracao, fps } = await c0.avalia('({ duracao: __intro.duracao, fps: __intro.fps })');
+
+  if (QUADRO !== null) {
+    const t = Number(QUADRO);
+    const arq = join(SAIDA_DIR, `${BASE}-quadro-${t.toFixed(2)}.png`);
+    writeFileSync(arq, await c0.foto(t, 'png'));
+    console.log('pronto:', arq);
+    sai(0);
+  }
+
+  const de = Number(opt('de', 0)), ate = Math.min(Number(opt('ate', duracao)), duracao);
+  const n0 = Math.round(de * fps), n1 = Math.round(ate * fps), total = n1 - n0;
+  const saida = resolve(opt('saida', join(SAIDA_DIR, `${BASE}${PREVIA ? '-previa' : ''}${de || ate < duracao ? `-${de}-${ate}` : ''}.mp4`)));
+  const tmp = mkdtempSync(join(tmpdir(), 'intro-render-'));
+  limpa.push(() => rmSync(tmp, { recursive: true, force: true }));
+  console.log(`${total} quadros (${de}s → ${ate}s, ${fps} qps, ${PREVIA ? '960×540' : '1920×1080'}) com ${TRAB} Chrome(s)…`);
+
+  // som em paralelo com a imagem
+  const somPronto = SEM_SOM ? null : c0.avalia('__intro.wav()').then((b64) => { const f = join(tmp, 'som.wav'); writeFileSync(f, Buffer.from(b64, 'base64')); return f; });
+  somPronto?.catch(() => {}); // o erro aparece quando for aguardado
+
+  // divide os quadros em blocos contínuos, um por Chrome
+  const blocos = [];
+  const tam = Math.ceil(total / TRAB);
+  for (let k = 0; k < TRAB && k * tam < total; k++) blocos.push([n0 + k * tam, Math.min(n1, n0 + (k + 1) * tam)]);
+  let feitos = 0;
+  const inicio = Date.now();
+  const progresso = () => {
+    const s = (Date.now() - inicio) / 1000, v = feitos / s;
+    process.stdout.write(`${process.stdout.isTTY ? '\r' : '\n'}  ${feitos}/${total} quadros · ${v.toFixed(1)} q/s · faltam ~${Math.ceil((total - feitos) / Math.max(v, 0.01))} s   `);
+  };
+  const partes = await Promise.all(blocos.map(async ([a, b], k) => {
+    const c = k === 0 ? c0 : await abreChrome();
+    if (k) { limpa.push(() => c.fecha()); await c.abre(ENDERECO); }
+    const arq = join(tmp, `parte-${k}.mp4`);
+    const ff = ffmpeg(['-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+      '-c:v', 'libx264', '-preset', PREVIA ? 'veryfast' : 'slow', '-crf', CRF, '-pix_fmt', 'yuv420p', '-r', String(fps), arq]);
+    for (let i = a; i < b; i++) {
+      const img = await c.foto(i / fps);
+      if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r));
+      feitos++;
+      if (process.stdout.isTTY ? feitos % 5 === 0 : feitos % Math.ceil(total / 10) === 0) progresso();
+    }
+    ff.stdin.end();
+    await ff.fim;
+    if (c.erros.length) console.warn('\n  avisos da página:', c.erros.join(' | '));
+    return arq;
+  }));
+  progresso();
+  console.log('\n  juntando…');
+  const lista = join(tmp, 'lista.txt');
+  writeFileSync(lista, partes.map((p) => `file '${p}'`).join('\n'));
+  const video = join(tmp, 'video.mp4');
+  await ffmpeg(['-f', 'concat', '-safe', '0', '-i', lista, '-c', 'copy', video]).fim;
+  const som = await somPronto;
+  if (som) {
+    await ffmpeg(['-i', video, '-ss', String(de), '-t', String(ate - de), '-i', som, '-map', '0:v', '-map', '1:a',
+      '-c:v', 'copy', '-af', 'alimiter=limit=0.891:level=false', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', saida]).fim;
+  } else {
+    await ffmpeg(['-i', video, '-c', 'copy', '-movflags', '+faststart', saida]).fim;
+  }
+  console.log(`pronto: ${saida}  (${((Date.now() - inicio) / 1000).toFixed(0)} s)`);
+  sai(0);
+} catch (e) {
+  console.error('\n✗', e.message);
+  sai(1);
+}

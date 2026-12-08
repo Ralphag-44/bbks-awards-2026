@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBKS Awards · estúdio da abertura</title>
+<style>
+@font-face { font-family: 'Gochi Hand'; src: url(assets/fonte/gochi-hand.woff2) format('woff2'); font-display: block; }
+:root { color-scheme: dark; --fundo: #141210; --painel: #1e1b18; --linha: #3a342d; --texto: #ece5d6; --fraco: #9c9282; --laranja: #f4a261; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+#palco { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px; cursor: pointer; }
+#palco svg { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; background: #000; box-shadow: 0 10px 40px #000a; display: block; }
+body.guia #palco { position: relative; }
+body.guia #palco svg { outline: 2px dashed #ffffff55; outline-offset: -5vh; }
+#controles { background: var(--painel); border-top: 1px solid var(--linha); padding: 10px 16px 12px; }
+.barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.barra button { font: inherit; background: #2a2622; color: var(--texto); border: 1px solid var(--linha); border-radius: 6px; padding: 6px 10px; min-height: 34px; cursor: pointer; }
+.barra button:hover { border-color: var(--fraco); }
+.barra button[aria-pressed=true] { background: var(--laranja); color: #222; border-color: var(--laranja); }
+.barra .toca { min-width: 48px; font-size: 16px; }
+.tempo { font: 600 20px/1 ui-monospace, monospace; min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.info { color: var(--fraco); }
+.esp { flex: 1; }
+.trilho { position: relative; height: 58px; margin-top: 10px; background: #26221e; border: 1px solid var(--linha); border-radius: 6px; cursor: ew-resize; touch-action: none; overflow: hidden; }
+.compassos i { position: absolute; top: 0; bottom: 0; border-left: 1px solid #ffffff14; font: 10px/1 ui-monospace, monospace; color: var(--fraco); padding: 3px; font-style: normal; pointer-events: none; }
+.marca { position: absolute; bottom: 6px; transform: translateX(-1px); font: 12px/1 system-ui; background: #3a3129; color: var(--texto); border: 0; border-left: 2px solid var(--laranja); padding: 4px 6px; cursor: pointer; white-space: nowrap; }
+.marca:hover { background: var(--laranja); color: #222; }
+.cabeca { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; box-shadow: 0 0 6px #fff8; }
+.dica { margin: 8px 0 0; color: var(--fraco); font-size: 12px; }
+code { color: var(--laranja); }
+/* modo render: só o quadro, no tamanho exato */
+.modo-render body { display: block; height: auto; background: #000; }
+.modo-render #palco { padding: 0; display: block; }
+.modo-render #palco svg { width: 1920px; height: 1080px; max-width: none; max-height: none; box-shadow: none; }
+.modo-render #controles { display: none; }
+</style>
+</head>
+<body>
+<div id="palco"></div>
+<div id="controles"><p class="dica">carregando…</p></div>
+<script type="module" src="motor/principal.js"></script>
+</body>
+</html>
