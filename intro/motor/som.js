@@ -216,6 +216,28 @@ export const SONS = {
     liga(osc(ctx, 'sine', 1318, w, 0.3), ganho(ctx, w, 0.25 * vol, 0.002, 0.25), out);
     liga(osc(ctx, 'sine', 1760, w + 0.08, 0.35), ganho(ctx, w + 0.08, 0.22 * vol, 0.002, 0.3), out);
   },
+  assobio(ctx, out, w, { vol = 1 }) { // assobio de chamar (fiu-fiuuu)
+    [[0, 0.16, 1700, 2500], [0.24, 0.45, 1500, 2900]].forEach(([d, dur, f0, f1]) => {
+      const o = osc(ctx, 'sine', f0, w + d, dur); o.frequency.exponentialRampToValueAtTime(f1, w + d + dur * 0.7);
+      liga(o, ganho(ctx, w + d, 0.22 * vol, 0.02, dur), out);
+    });
+  },
+  motor(ctx, out, w, { vol = 1, dur = 2, tom = 1, ruim = false }) { // motor de carro/moto
+    const o = osc(ctx, 'sawtooth', 55 * tom, w, dur); o.frequency.linearRampToValueAtTime(95 * tom, w + dur);
+    const l = osc(ctx, 'sine', ruim ? 7 : 22, w, dur), lg = ctx.createGain(); lg.gain.value = ruim ? 25 : 8; l.connect(lg); lg.connect(o.frequency);
+    liga(o, filtro(ctx, 'lowpass', 700), ganho(ctx, w, 0.35 * vol, 0.05, 0.3, dur - 0.35), out);
+  },
+  helice(ctx, out, w, { vol = 1, dur = 2 }) { // helicóptero: ruído picotado
+    for (let k = 0; k * 0.085 < dur; k++) liga(ruido(ctx, w + k * 0.085, 0.06, k * 0.01), filtro(ctx, 'lowpass', 500), ganho(ctx, w + k * 0.085, 0.5 * vol, 0.004, 0.05), out);
+  },
+  jato(ctx, out, w, { vol = 1, dur = 2 }) { // turbina subindo
+    const f = filtro(ctx, 'bandpass', 300, 0.8);
+    f.frequency.setValueAtTime(300, w); f.frequency.exponentialRampToValueAtTime(2400, w + dur);
+    liga(ruido(ctx, w, dur, 0.2), f, ganho(ctx, w, 0.7 * vol, dur * 0.4, dur * 0.5, dur * 0.1), out);
+  },
+  tocaFone(ctx, out, w, { vol = 1 }) { // telefone chamando
+    for (let k = 0; k < 2; k++) [440, 480].forEach((f) => liga(osc(ctx, 'sine', f, w + k * 0.5, 0.35), ganho(ctx, w + k * 0.5, 0.12 * vol, 0.01, 0.3, 0.05), out));
+  },
   boing(ctx, out, w, { vol = 1 }) { // corda arrebentando
     const o = osc(ctx, 'triangle', 330, w, 0.8); o.frequency.exponentialRampToValueAtTime(90, w + 0.6);
     const l = osc(ctx, 'sine', 18, w, 0.8), lg = ctx.createGain(); lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency);
@@ -432,16 +454,21 @@ export class Som {
   trilha(plano, opts) { this.deixas.push(...compor(this.linha, plano, opts)); return this; }
   /** arquivo de música (mp3/ogg/wav, servido pelo estúdio)
    *  em: quando começa no vídeo; inicio: de que ponto do arquivo; entrada/saida: fade em segundos */
-  musica(url, { em = 0, inicio = 0, vol = 1, entrada = 0, saida = 1.5, ate } = {}) {
-    this.musicas.push({ url, em, inicio, vol, entrada, saida, ate });
+  /*  cresce: volume do começo (fração de vol), sobe em linha reta até vol no fim
+   *  substitui: se o arquivo existir, cala a trilha gerada (se não existir, ela toca) */
+  musica(url, { em = 0, inicio = 0, vol = 1, entrada = 0, saida = 1.5, ate, cresce, substitui = false } = {}) {
+    this.musicas.push({ url, em, inicio, vol, entrada, saida, ate, cresce, substitui });
     return this;
   }
 
   async carrega(ctx) {
     for (const m of this.musicas) {
-      m.bytes ||= await (await fetch(m.url)).arrayBuffer();
-      m.buffers ||= new Map();
-      if (!m.buffers.has(ctx.sampleRate)) m.buffers.set(ctx.sampleRate, await ctx.decodeAudioData(m.bytes.slice(0)));
+      if (m.falhou) continue;
+      try {
+        if (!m.bytes) { const r = await fetch(m.url); if (!r.ok) throw new Error(r.status); m.bytes = await r.arrayBuffer(); }
+        m.buffers ||= new Map();
+        if (!m.buffers.has(ctx.sampleRate)) m.buffers.set(ctx.sampleRate, await ctx.decodeAudioData(m.bytes.slice(0)));
+      } catch (e) { m.falhou = true; console.warn(`música ${m.url} não carregou (${e.message}); segue sem ela`); }
     }
   }
 
@@ -450,8 +477,10 @@ export class Som {
     const fim = this.linha.duracao;
     const mus = ctx.createGain(); mus.gain.value = this.volMusica; mus.connect(destino);
     const efe = ctx.createGain(); efe.gain.value = this.volEfeitos; efe.connect(destino);
+    const calaTrilha = this.musicas.some((m) => m.substitui && m.buffers?.get(ctx.sampleRate));
     for (const d of this.deixas) {
       if (d.t < t0 - 0.02 || d.t > fim) continue;
+      if (calaTrilha && d.bus === 'musica') continue;
       SONS[d.nome](ctx, d.bus === 'musica' ? mus : efe, base + Math.max(0, d.t - t0), d);
     }
     for (const m of this.musicas) {
@@ -462,6 +491,14 @@ export class Som {
       const s = ctx.createBufferSource(); s.buffer = buf;
       const g = ctx.createGain(); g.gain.value = m.vol;
       const quando = base + Math.max(0, m.em - t0), off = m.inicio + Math.max(0, t0 - m.em);
+      // crescendo: um ganho a mais, de cresce até 1, do começo ao fim
+      let saidaNo = g;
+      if (m.cresce != null) {
+        const cr = ctx.createGain(), u0 = Math.max(0, Math.min(1, (t0 - m.em) / Math.max(0.01, ate - m.em)));
+        cr.gain.setValueAtTime(m.cresce + (1 - m.cresce) * u0, quando);
+        cr.gain.linearRampToValueAtTime(1, base + ate - t0);
+        g.connect(cr); saidaNo = cr;
+      }
       if (m.entrada && t0 < m.em + m.entrada) {
         g.gain.setValueAtTime(m.vol * Math.max(0.0001, (t0 - m.em) / m.entrada), quando);
         g.gain.linearRampToValueAtTime(m.vol, base + m.em + m.entrada - t0);
@@ -471,7 +508,7 @@ export class Som {
         g.gain.setValueAtTime(m.vol, base + ini - t0);
         g.gain.linearRampToValueAtTime(0.0001, base + ate - t0);
       }
-      s.connect(g); g.connect(mus);
+      s.connect(g); saidaNo.connect(mus);
       s.start(quando, off); s.stop(base + ate - t0 + 0.05);
     }
   }

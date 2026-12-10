@@ -20,12 +20,17 @@ export const ROUPA = { neto: '#26221f', thiago: '#1f1d1c', lua: '#1c1a1a', canto
    pose 'pe': pés em y≈1290 · 'sentado' (de frente, joelhos para a câmera): pés em y≈1220.
    saia: cor da saia (no lugar da calça) · listras: cor das listras da camiseta */
 export const TORSO = { neto: '#e9e7e2', wendel: '#8ec5e8', theo: '#9a9ea4' };
-export function corpo(palco, ator, id, { pose = 'pe', roupa, calca = '#2b3a55', sapato = '#f6efdc', larg = [40, 562], cintura = [158, 442], saia = null, listras = null, cinto = true } = {}) {
+export function corpo(palco, ator, id, { pose = 'pe', roupa, calca = '#2b3a55', sapato = '#f6efdc', larg = [40, 562], cintura = [206, 394], saia = null, listras = null, cinto = true } = {}) {
   const cor = roupa || TORSO[id] || ROUPA[id] || '#333';
+  // busto de caricatura: os ombros do desenho são largos demais para um corpo inteiro;
+  // recorta o busto num ombro mais estreito e o tronco continua daí
+  const foto = ator.figura?.el?.parentNode;
+  const estreito = !!foto && larg[0] === 40 && larg[1] === 562;
+  if (estreito) larg = [112, 488];
   const [L, R] = larg, [c0, c1] = cintura;
   const sent = pose === 'sentado';
-  const tronco = `M${L},660 C${L + 6},770 ${c0 - 34},860 ${c0},902 L${c1},902 C${c1 + 34},860 ${R - 6},770 ${R},660 Z`;
-  const lados = `M${L},660 C${L + 6},770 ${c0 - 34},860 ${c0},902 M${c1},902 C${c1 + 34},860 ${R - 6},770 ${R},660`;
+  const tronco = `M${L},${estreito ? 636 : 650} C${L + (estreito ? 4 : 40)},700 ${c0 - 24},780 ${c0},902 L${c1},902 C${c1 + 24},780 ${R - (estreito ? 4 : 40)},700 ${R},${estreito ? 636 : 650} Z`;
+  const lados = `M${L},${estreito ? 636 : 650} C${L + (estreito ? 4 : 40)},700 ${c0 - 24},780 ${c0},902 M${c1},902 C${c1 + 24},780 ${R - (estreito ? 4 : 40)},700 ${R},${estreito ? 636 : 650}`;
   const cid = `tronco${++corpo.n}`;
   const faixas = listras ? Array.from({ length: 7 }, (_, k) => `<rect x="${c0 - 120 + k * 80}" y="660" width="26" height="242" fill="${listras}"/>`).join('') : '';
   const cx = (c0 + c1) / 2;
@@ -55,7 +60,15 @@ export function corpo(palco, ator, id, { pose = 'pe', roupa, calca = '#2b3a55', 
     <path d="${lados}" fill="none"/>
     ${cinto ? `<path d="M${c0 - 2},900 H${c1 + 2}" stroke-width="12"/><rect x="${cx - 16}" y="890" width="32" height="20" rx="3" fill="#c9a35a" stroke-width="3"/>` : `<path d="M${c0},900 H${c1}" stroke-width="5"/>`}
   </g>` });
-  // o corpo vai para trás do busto (a base reta do busto some atrás do contorno)
+  if (estreito) {
+    const ombro = `M-80,-300 H680 V500 L610,500 C540,520 494,570 ${R},640 V760 H${L} V640 C106,570 60,520 -10,500 L-80,500 Z`;
+    const cid2 = `ombro${corpo.n}`;
+    foto.insertAdjacentHTML('afterbegin', `<clipPath id="${cid2}"><path d="${ombro}"/></clipPath>`);
+    foto.setAttribute('clip-path', `url(#${cid2})`);
+    // contorno do ombro novo, por cima do busto
+    palco.grupo(ator, {}, { filtro: 'boil', conteudo: `<path d="M560,528 C530,550 494,580 ${R},640 M40,528 C70,550 106,580 ${L},640" fill="none" stroke="${T}" stroke-width="5" stroke-linecap="round"/>` });
+  }
+  // o corpo vai na frente da base do busto (a base reta do busto some atrás do contorno)
   const fig = ator.figura?.el?.parentNode;
   if (fig && fig.parentNode === ator.el) ator.el.insertBefore(g.el, fig.nextSibling);
   return g;

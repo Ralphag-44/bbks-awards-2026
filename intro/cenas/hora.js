@@ -1,4 +1,4 @@
-/* SEQUÊNCIA "ESTÁ NA HORA" (~96 s, 100 BPM, 1 compasso = 2,4 s)
+/* SEQUÊNCIA "ESTÁ NA HORA" (~127 s, 100 BPM, 1 compasso = 2,4 s)
    Abra no estúdio:  http://localhost:5173/?roteiro=cenas/hora
    Renderize:        node intro/ferramentas/renderizar.mjs --roteiro cenas/hora
 
@@ -6,8 +6,14 @@
    C1–C25    8 lugares, 3 compassos cada, cada um com seu estilo de música
    C25–C34   cada um vê a hora (pulso, bolso, celular, relógio de parede)
    C34       todos se assustam ao mesmo tempo: 19:58!
-   C35–C38   todo mundo correndo pela rua
-   C38–C40   chegada na porta da premiação (JP já está lá) e íris
+   C35–C51   como cada um vai: avião (Theo), jatinho da Taylor (Pedro),
+             helicóptero (Calvo busca o Thiago), lata-velha (Wendel busca o Neto),
+             arco-íris (Lua e Labubu), moto (Canto e Artur; o urso corre atrás)
+   C51–C53   chegada na porta da premiação (JP já está lá) e íris
+
+   Música: se existir assets/musica/kids.mp3 (instrumental de "The Kids Aren't
+   Alright"), ela toca baixinho do começo e vai crescendo, no lugar da trilha
+   gerada. O arquivo fica fora do git.
 
    Cada lugar mora em cenas/locais/<nome>.js e recebe a sua cena, o seu
    quadro (câmera própria) e as janelas de tempo da atividade e da hora. */
@@ -21,9 +27,10 @@ import balada from './locais/balada.js';
 import beco from './locais/beco.js';
 import academia from './locais/academia.js';
 import ludobar from './locais/ludobar.js';
-import { grade, corrida, chegada } from './locais/corrida.js';
+import { grade, chegada } from './locais/corrida.js';
+import { aeroporto, jatinho, helicopteroCena, lataVelhaCena, arcoIris, moto } from './locais/viagens.js';
 
-export const config = { bpm: 100, fps: 30, duracao: 96 };
+export const config = { bpm: 100, fps: 30, duracao: 53 * 2.4 };
 
 const LOCAIS = [
   { nome: 'Revolução', monta: revolucao, legenda: 'Leningrado', musica: 'marcha', hora: 1 },
@@ -46,9 +53,10 @@ export default function roteiro(ctx) {
     ...LOCAIS.map((l) => ({ tipo: l.musica, compassos: 3 })),
     { tipo: 'tensao', compassos: 9 },
     { tipo: 'pausa', compassos: 1 },
-    { tipo: 'rock', compassos: 3 },
+    { tipo: 'rock', compassos: 16 },
     { tipo: 'final', compassos: 2 },
   ]);
+  som.musica('assets/musica/kids.mp3', { em: 0, vol: 0.9, cresce: 0.25, substitui: true, entrada: 1.5, saida: 2.5 });
 
   /* ---------- C0: "Enquanto isso…" ---------- */
   const abre = palco.cena();
@@ -86,12 +94,17 @@ export default function roteiro(ctx) {
   tr.chicote(C(34) - CHI_H / 2, cenas[7].cena, g, { dur: CHI_H, dir: 1 });
   linha.marca(C(34), '19:58!');
 
-  /* ---------- C35–C40: correria e chegada ---------- */
-  const rua = corrida(ctx, C(35), C(38));
+  /* ---------- C35–C51: cada um vai do seu jeito ---------- */
+  const VIAGENS = [['Theo: avião', aeroporto, 2], ['Pedro: jatinho', jatinho, 3], ['Calvo e Thiago: helicóptero', helicopteroCena, 3],
+    ['Wendel e Neto: lata-velha', lataVelhaCena, 3], ['Lua e Labubu: arco-íris', arcoIris, 3], ['Canto e Artur: moto', moto, 2]];
+  let cv = 35;
+  const vs = VIAGENS.map(([nome, f, n]) => { const t0 = C(cv), t1 = C(cv + n); cv += n; linha.marca(t0, nome); return { cena: f(ctx, t0, t1), t0, t1 }; });
   const meio = tr.flash(C(35) - 0.05, { som: 'impacto' });
-  g.poe(meio, { o: 0 }); rua.poe(meio, { o: 1 });
-  linha.marca(C(35), 'Correndo');
-  const porta = chegada(ctx, C(38), C(40));
-  tr.chicote(C(38) - CHI / 2, rua, porta, { dur: CHI });
-  linha.marca(C(38), 'Chegada');
+  g.poe(meio, { o: 0 }); vs[0].cena.poe(meio, { o: 1 });
+  vs.forEach((v, k) => { if (k < vs.length - 1) tr.chicote(v.t1 - CHI / 2, v.cena, vs[k + 1].cena, { dur: CHI, dir: k % 2 ? -1 : 1 }); });
+
+  /* ---------- chegada ---------- */
+  const porta = chegada(ctx, C(cv), C(cv + 2));
+  tr.chicote(C(cv) - CHI / 2, vs[vs.length - 1].cena, porta, { dur: CHI });
+  linha.marca(C(cv), 'Chegada');
 }

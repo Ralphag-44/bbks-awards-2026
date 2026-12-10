@@ -9,3 +9,6 @@ enviar.html
 # Intro: pacote original das caricaturas (pesado, com fotos pessoais de referência) e renders
 intro/preinfo/
 intro/saida/
+
+# Intro: música com direitos autorais (cópia local do usuário)
+intro/assets/musica/
