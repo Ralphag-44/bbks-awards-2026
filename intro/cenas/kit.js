@@ -130,8 +130,25 @@ export function figuranteSVG({ pele = '#f1d0bb', cabelo = 'curto', corCabelo = '
 }
 
 /** figurante como ator (filtro, posição, escala). Âncora na base do corpo. */
-export function figurante(palco, camada, props, opcoes) {
-  return palco.grupo(camada, props, { filtro: 'boil', conteudo: figuranteSVG(opcoes) });
+export function figurante(palco, camada, props, opcoes = {}) {
+  const a = palco.grupo(camada, props, { filtro: 'boil', conteudo: figuranteSVG(opcoes) });
+  const { bracos, pele = '#f1d0bb', roupa = '#2e86ab', larg = 1, fase = 0, periodo = 0.6, objeto = '' } = opcoes;
+  if (bracos) {
+    const ox = 88 * larg, br = (lado, o) => braco(palco, a, { ombro: [lado * ox, 150], l1: 95, l2: 88, larg: 38, manga: roupa, pele, tamMao: 0.72, mangaAnte: 0.2, esq: lado < 0, ...o });
+    if (bracos === 'cima') { // torcendo: dois punhos para o alto
+      a.bracos = [br(-1, { a1: -155, a2: -15 }), br(1, { a1: 155, a2: 15 })];
+      a.bracos[0].onda('a1', 14, periodo, { fase }); a.bracos[1].onda('a1', 14, periodo, { fase: fase + 1.5 });
+    } else if (bracos === 'um') { // um punho para o alto, o outro com objeto na frente
+      a.bracos = [br(-1, { a1: 20, a2: 110, objeto }), br(1, { a1: 160, a2: 10 })];
+      a.bracos[1].onda('a1', 12, periodo, { fase });
+    } else if (bracos === 'segura') { // segurando algo na frente do peito
+      a.bracos = [br(-1, { a1: 15, a2: 105, objeto }), br(1, { a1: -12, a2: -40 })];
+    } else if (bracos === 'danca') {
+      a.bracos = [br(-1, { a1: -120, a2: -40 }), br(1, { a1: 140, a2: 30, objeto })];
+      a.bracos[0].onda('a1', 30, periodo * 2, { fase }); a.bracos[1].onda('a1', 25, periodo * 2, { fase: fase + 2 });
+    }
+  }
+  return a;
 }
 
 /** multidão determinística: lista de [x, y, escala]; volta os atores */
@@ -139,7 +156,7 @@ export function multidao(palco, camada, posicoes, { semente = 1, extra = {}, bal
   const r = sorteio(semente);
   return posicoes.map(([x, y, s], i) => {
     const op = sorteiaFigurante(r, typeof extra === 'function' ? extra(r, i) : extra);
-    const a = figurante(palco, camada, { x, y, s }, op);
+    const a = figurante(palco, camada, { x, y, s }, { fase: r() * 6, periodo, ...op });
     if (balanca) a.onda('y', balanca, periodo, { fase: r() * 6 });
     return a;
   });
@@ -245,14 +262,25 @@ export function quadro(palco, cena) {
   const alvo = (px, py, k) => ({ s: k, x: W / 2 - k * (px - W / 2), y: 540 - k * (py - 540) });
   q.foca = (t, dur, px, py, k = 1, f = 'suave') => q.vai(t, dur, alvo(px, py, k), f);
   q.corta = (t, px, py, k = 1) => q.poe(t, alvo(px, py, k));
+  /** onde um ponto do quadro aparece na tela no instante t */
+  q.naTela = (t, px, py) => { const e = q.estado(t); return { x: e.x + e.s * (px - W / 2), y: e.y + e.s * (py - 540) }; };
+  /** plano padrão de um lugar: abre largo passeando devagar, aproxima no herói
+   *  em tClose (s) e segue chegando de leve; na hora, começa em "hora" */
+  q.planos = ({ a0, a1, h0 }, { largo = [960, 540, 1], passeio, close, tClose = 2.4, hora }) => {
+    q.corta(a0 - 0.3, ...largo);
+    if (passeio) q.foca(a0, tClose, ...passeio, 'linear');
+    q.foca(a0 + tClose, 0.7, ...close, 'suave');
+    q.foca(a0 + tClose + 0.7, a1 - a0 - tClose - 0.7, close[0], close[1], close[2] * 1.06, 'linear');
+    if (hora) q.corta(h0 - 0.25, ...hora);
+  };
   return q;
 }
 
 /** reação de susto: "!" na cabeça, pulinho e amassada */
-export function reage(palco, camada, quem, t, { x, y, som, forte = false } = {}) {
-  susto(palco, camada, { x, y, s: forte ? 1.3 : 1 }).estala(t, 0.3);
+export function reage(palco, camada, quem, t, { x, y, som, forte = false, s = 1, pulo = 50 } = {}) {
+  susto(palco, camada, { x, y, s: (forte ? 1.3 : 1) * s }).estala(t, 0.3);
   const y0 = quem.base.y;
-  quem.vai(t, 0.12, { y: y0 - 50 }, 'sai').vai(t + 0.12, 0.35, { y: y0 }, 'quica');
+  quem.vai(t, 0.12, { y: y0 - pulo }, 'sai').vai(t + 0.12, 0.35, { y: y0 }, 'quica');
   (quem.figura || quem).amassa(t, 0.16, 0.45);
   if (som) { som.efeito('pop', t, { tom: 1.5, vol: 0.8 }); if (forte) som.efeito('impacto', t, { vol: 0.4 }); }
 }

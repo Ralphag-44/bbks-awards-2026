@@ -15,7 +15,8 @@
      C6–C8  placar e câmera chegando perto                                */
 import { W, H, COR, FONTE } from '../motor/palco.js';
 import { sorteio, ruido } from '../motor/tempo.js';
-import { figurante, braco, relogio, OBJ } from './kit.js';
+import { braco, relogio, OBJ } from './kit.js';
+import { npc, NPC } from './npcs.js';
 
 export const config = { bpm: 92, fps: 30, duracao: 21 };
 
@@ -208,14 +209,16 @@ export function fundoBar(palco, cena) {
       <rect x="-200" y="634" width="1490" height="22" fill="#26120b"/>
     </g>` });
 
-  /* ---------- letreiro neon "BBKS" ---------- */
+  /* ---------- letreiro neon "PRHVL BOP" (o clube de jazz de Prehevil) ---------- */
   const neon = palco.grupo(cena, {}, { conteudo: `
     <defs><filter id="barBrilho" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <g filter="url(#barBrilho)" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-50 -40)">
-      <text x="250" y="300" text-anchor="middle" font-family="${FONTE}" font-size="150" stroke="#6f80ff" stroke-width="10">BBKS</text>
-      <text x="250" y="300" text-anchor="middle" font-family="${FONTE}" font-size="150" stroke="#f2f4ff" stroke-width="4">BBKS</text>
-      <path d="M95,350 l50,0 l-25,32 z M120,382 v40 M102,422 h36" stroke="#ff5fb8" stroke-width="5"/>
-      <path d="M170,340 C230,330 300,350 380,336" stroke="#ff5fb8" stroke-width="5"/>
+      <text x="255" y="270" text-anchor="middle" font-family="${FONTE}" font-size="124" stroke="#6f80ff" stroke-width="10">PRHVL</text>
+      <text x="255" y="270" text-anchor="middle" font-family="${FONTE}" font-size="124" stroke="#f2f4ff" stroke-width="4">PRHVL</text>
+      <text x="300" y="372" text-anchor="middle" font-family="${FONTE}" font-size="96" stroke="#ff5fb8" stroke-width="9">BOP</text>
+      <text x="300" y="372" text-anchor="middle" font-family="${FONTE}" font-size="96" stroke="#ffe0f2" stroke-width="3.5">BOP</text>
+      <path d="M110,300 l50,0 l-25,32 z M135,332 v36 M117,368 h36" stroke="#34d1b8" stroke-width="5"/>
+      <path d="M150,292 l14,-22" stroke="#34d1b8" stroke-width="4"/>
     </g>` });
   // pisca de vez em quando, como neon velho
   neon.aplicaExtra = (e, t) => {
@@ -371,46 +374,29 @@ export function luzBar(palco, cena, emissivos) {
 
 }
 
-/* ---------- convidados de Prehevil (homenagem a Fear & Hunger, no traço da turma) ----------
-   Daan atrás do balcão, de tapa-olho e colete; Marina (cabelo ondulado com
-   franja, blusa branca com laço preto) e Cahara (armadura de couro, braços
-   de fora, cabelo bagunçado) nas pontas da mesa. */
-export function convidadosBar(palco, cena, onde, { hora = null } = {}) {
-  const c = `stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"`;
+/* ---------- convidados de Prehevil (Fear & Hunger, no traço da turma: cenas/npcs.js) ----------
+   Daan atrás do balcão secando um copo; Marina e Cahara nas pontas da mesa.
+   pos muda onde cada um fica: { daan: {x,y,s}, marina: {...}, cahara: {...} } */
+export function convidadosBar(palco, cena, onde, pos = {}) {
   if (onde === 'fundo') {
-    const daan = figurante(palco, cena, { x: 395, y: 330, s: 0.82 }, {
-      pele: '#e9c4a6', cabelo: 'curto', corCabelo: '#a9a6a0', roupa: '#f2efe6', expr: 'bravo',
-      extra: `<path d="M-120,330 C-120,170 -92,122 -40,108 L-10,230 L-10,330 Z M120,330 C120,170 92,122 40,108 L10,230 L10,330 Z" fill="#33303a" ${c}/>
-        <path d="M-14,110 C-34,150 -12,176 0,196 C12,176 34,150 14,110 Z" fill="#e8e0cc" ${c}/><circle cx="-60" cy="270" r="5" fill="#c9a35a"/><circle cx="60" cy="270" r="5" fill="#c9a35a"/>`,
-      acima: `<path d="M-66,-30 L66,-40" stroke="${TINTA}" stroke-width="5"/><path d="M8,-14 Q28,-22 46,-14 Q52,10 28,22 Q6,12 8,-14 Z" fill="#1d1a18" ${c}/>
-        <path d="M-48,30 q8,6 16,0 M-56,48 q30,26 70,4" fill="none" stroke="#7a6a5a" stroke-width="3" opacity=".6"/>
-        <path d="M-40,58 C-30,80 30,80 40,58" fill="none" stroke="#9a948a" stroke-width="10" stroke-linecap="round" opacity=".7"/>`,
-    });
+    const daan = npc(palco, cena, 'daan', { x: 395, y: 330, s: 0.82, ...pos.daan });
     daan.onda('r', 1.5, 3.1);
-    // pano e copo: Daan secando um copo sem parar
-    const br = braco(palco, daan, { ombro: [-80, 160], l1: 74, l2: 74, larg: 34, manga: '#f2efe6', pele: '#e9c4a6', a1: 20, a2: 120, pose: 'punho', esq: true, tamMao: 0.7, mangaAnte: 0.8,
-      objeto: `<g transform="translate(0 -60)"><path d="M-22,-50 L-16,30 L16,30 L22,-50 Z" fill="#e9f3f5" stroke="${TINTA}" stroke-width="4"/><path d="M-30,-10 C-10,-30 20,0 34,-20 L30,24 C10,40 -10,10 -28,30 Z" fill="#efe3c6" stroke="${TINTA}" stroke-width="3"/></g>` });
+    const copo = `<g transform="translate(0 -60)"><path d="M-22,-50 L-16,30 L16,30 L22,-50 Z" fill="#e9f3f5" stroke="${TINTA}" stroke-width="4"/><path d="M-30,-10 C-10,-30 20,0 34,-20 L30,24 C10,40 -10,10 -28,30 Z" fill="#efe3c6" stroke="${TINTA}" stroke-width="3"/></g>`;
+    const br = braco(palco, daan, { ombro: [-86, 150], l1: 80, l2: 78, larg: 36, manga: NPC.daan.roupa, pele: NPC.daan.pele, a1: 20, a2: 120, pose: 'punho', esq: true, tamMao: 0.72, mangaAnte: 0.8, objeto: copo });
     br.onda('a2', 14, 0.5);
+    const br2 = braco(palco, daan, { ombro: [86, 150], l1: 80, l2: 78, larg: 36, manga: NPC.daan.roupa, pele: NPC.daan.pele, a1: -20, a2: -125, pose: 'punho', tamMao: 0.72, mangaAnte: 0.8 });
+    br2.onda('a1', 6, 0.5, { fase: 1 });
     return { daan };
   }
-  // mesa: Marina à esquerda, Cahara à direita
-  const marina = figurante(palco, cena, { x: 470, y: 600, s: 0.9 }, {
-    pele: '#f3dccd', cabelo: 'ondulado', corCabelo: '#8a7766', roupa: '#f7f4ee', gola: 'laco', expr: 'neutro', larg: 0.78, base: 250,
-    acima: `<path d="M-70,-14 C-66,-80 66,-80 70,-14 L54,-34 L36,-22 L18,-38 L0,-24 L-18,-38 L-36,-22 L-54,-34 Z" fill="#8a7766" ${c}/>`,
-  });
+  const marina = npc(palco, cena, 'marina', { x: 470, y: 600, s: 0.9, ...pos.marina });
   marina.onda('y', 3, 2.3, { fase: 1 });
-  braco(palco, marina, { ombro: [70, 160], l1: 110, l2: 100, larg: 36, manga: '#f7f4ee', pele: '#f3dccd', a1: -40, a2: -100, pose: 'punho', tamMao: 0.75, mangaAnte: 0.9, objeto: OBJ.taca('#7a1a2a') });
-  const cahara = figurante(palco, cena, { x: 1455, y: 590, s: 0.95 }, {
-    pele: '#e2b48e', cabelo: 'curto', corCabelo: '#4a2e1c', roupa: '#6e4a2c', expr: 'sorri', larg: 0.9, base: 250,
-    extra: `<path d="M-110,170 L100,320 M-60,120 L-60,330 M60,120 L60,330" stroke="#3a2414" stroke-width="16" fill="none"/>
-      <path d="M-126,240 C-150,150 -120,110 -70,104 L-40,150 C-80,160 -100,200 -100,250 Z M126,240 C150,150 120,110 70,104 L40,150 C80,160 100,200 100,250 Z" fill="#8a6038" ${c}/>
-      <circle cx="-90" cy="200" r="6" fill="#c9a35a"/><circle cx="90" cy="200" r="6" fill="#c9a35a"/>`,
-    acima: `<path d="M-70,-30 l-14,-30 l24,10 l4,-34 l20,24 l14,-36 l14,34 l20,-26 l2,36 l26,-10 l-12,32" fill="#4a2e1c" ${c}/>
-      <path d="M-40,-8 L-10,-12" stroke="${TINTA}" stroke-width="3"/><path d="M30,30 l14,20" stroke="#b06a50" stroke-width="4"/>`,
-  });
+  const bm = braco(palco, marina, { ombro: [-92, 150], l1: 100, l2: 92, larg: 38, manga: NPC.marina.roupa, pele: NPC.marina.pele, a1: 25, a2: 115, pose: 'punho', esq: true, tamMao: 0.75, mangaAnte: 0.9, objeto: OBJ.taca('#7a1a2a') });
+  bm.onda('a2', 5, 2.3, { fase: 1 });
+  const cahara = npc(palco, cena, 'cahara', { x: 1455, y: 590, s: 0.95, ...pos.cahara });
   cahara.onda('y', 4, 1.9, { fase: 2.4 });
   const caneca = `<g transform="translate(0 -46)" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"><path d="M34,-30 C64,-30 64,20 34,20" fill="none" stroke-width="10"/><rect x="-34" y="-54" width="68" height="90" rx="6" fill="#a8641c"/><path d="M-36,-56 C-30,-74 30,-74 36,-56 Z" fill="#f6efdc"/><path d="M-20,-40 V20" stroke="#d9963a" stroke-width="6"/></g>`;
-  const bc = braco(palco, cahara, { ombro: [-112, 160], l1: 110, l2: 100, larg: 46, manga: '#e2b48e', pele: '#5a3a24', a1: 40, a2: 100, pose: 'punho', esq: true, tamMao: 0.85, objeto: caneca });
+  const bc = braco(palco, cahara, { ombro: [-112, 160], l1: 110, l2: 100, larg: 48, manga: NPC.cahara.pele, pele: NPC.cahara.luva, a1: 30, a2: 110, pose: 'punho', esq: true, tamMao: 0.85, objeto: caneca });
   bc.onda('a2', 6, 1.9, { fase: 2.4 });
-  return { marina, cahara };
+  braco(palco, cahara, { ombro: [112, 160], l1: 110, l2: 100, larg: 48, manga: NPC.cahara.pele, pele: NPC.cahara.luva, a1: -25, a2: -100, pose: 'punho', tamMao: 0.85 });
+  return { marina, cahara, bracos: { marina: bm, cahara: bc } };
 }

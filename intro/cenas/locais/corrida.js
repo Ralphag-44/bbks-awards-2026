@@ -4,7 +4,7 @@
    chegada  a porta da premiação: JP esperando, todos entram, o urso fica de fora (C38–C40) */
 import { W, H, COR } from '../../motor/palco.js';
 import { sorteio } from '../../motor/tempo.js';
-import { corredor, susto, balao, braco, OBJ, PELE, ROUPA, ursoSVG } from '../kit.js';
+import { corredor, susto, balao, braco, figurante, figuranteSVG, sorteiaFigurante, OBJ, PELE, ROUPA, ursoSVG } from '../kit.js';
 
 const T = COR.tinta;
 const NS = 'http://www.w3.org/2000/svg';
@@ -75,6 +75,19 @@ export function corrida({ palco, som }, t0, t1) {
   let postes = '';
   for (let x = 100; x < W + 200; x += 530) postes += `<g ${c}><rect x="${x}" y="380" width="22" height="440" fill="#2b2b30"/><path d="M${x + 11},390 C${x + 11},340 ${x + 80},330 ${x + 120},350" fill="none" stroke-width="10"/><circle cx="${x + 124}" cy="364" r="20" fill="#ffe08a"/></g>
     <g ${c}><path d="M${x + 260},820 V600" stroke-width="16"/><circle cx="${x + 260}" cy="560" r="90" fill="#2f5a46"/><circle cx="${x + 210}" cy="610" r="60" fill="#3d7a5a"/></g>`;
+  // pedestres na calçada de trás e carros passando
+  let fundo2 = '';
+  for (let x = 160; x < W + 200; x += 330) {
+    const op = sorteiaFigurante(r, { expr: r() < 0.5 ? 'grita' : 'sorri', costas: false });
+    fundo2 += `<g transform="translate(${x} 700) scale(0.3)">${figuranteSVG(op)}</g>`;
+  }
+  rolante(fundo2, W + 400, 300);
+  let carros = '';
+  for (let x = 0; x < W + 400; x += 700) {
+    const cor = ['#c0392b', '#2e86ab', '#f2c14e'][Math.floor(r() * 3)];
+    carros += `<g transform="translate(${x} 790)" ${c}><path d="M0,0 L20,-60 L80,-100 L220,-100 L280,-60 L320,-50 L320,0 Z" fill="${cor}"/><path d="M90,-90 L210,-90 L250,-60 L60,-60 Z" fill="#b8d4e0"/><circle cx="70" cy="0" r="30" fill="#1d1a18"/><circle cx="250" cy="0" r="30" fill="#1d1a18"/><circle cx="310" cy="-34" r="10" fill="#fff6c2"/></g>`;
+  }
+  rolante(carros, W + 300, 700);
   rolante(postes, 1590, 500);
   let calcada = `<rect x="0" y="800" width="${W + 400}" height="400" fill="#5a5560" ${c}/><rect x="0" y="800" width="${W + 400}" height="40" fill="#8a8590" ${c}/>`;
   for (let x = 0; x < W + 400; x += 240) calcada += `<path d="M${x},840 L${x - 120},1200" stroke="${T}" stroke-width="4" opacity=".5"/>`;
@@ -135,6 +148,12 @@ export function chegada({ palco, som, linha }, t0, t1) {
     ${[560, 1360].map((x) => `<g ${c}><rect x="${x - 10}" y="880" width="20" height="160" fill="#c9a35a"/><circle cx="${x}" cy="874" r="18" fill="#c9a35a"/></g>`).join('')}
     <path d="M560,900 C660,980 760,960 760,940 M1360,900 C1260,980 1160,960 1160,940" fill="none" stroke="#7a1a2a" stroke-width="14"/>
   ` });
+  // holofotes varrendo o céu
+  const holo = palco.grupo(cena, {});
+  holo.el.innerHTML = [0, 1].map((k) => `<path class="h${k}" d="M0,0 L-80,-1400 L80,-1400 Z" fill="#fff6c2" opacity=".18"/>`).join('');
+  const hs = [0, 1].map((k) => holo.el.querySelector('.h' + k));
+  holo.aplicaExtra = (e, t) => hs.forEach((h, k) => h.setAttribute('transform', `translate(${k ? 1500 : 420} 1000) rotate(${(Math.sin(t * 0.9 + k * 2) * 25).toFixed(1)})`));
+  holo.el.parentNode.insertBefore(holo.el, holo.el.parentNode.children[1]);
   const letreiro = palco.texto('BBKS AWARDS 2026', cena, { x: 960, y: 270 }, { tam: 140, cor: COR.amarelo, contorno: '#1d1a18' });
   // lâmpadas piscando em volta do letreiro
   const lamp = palco.grupo(cena, {});
@@ -153,10 +172,23 @@ export function chegada({ palco, som, linha }, t0, t1) {
   const jp = palco.personagem('jp', cena, { x: 600, y: 780, s: 0.5 }, { cenario: false, moldura: null, faixa: false });
   const pj = { pele: PELE.jp, manga: ROUPA.jp };
   const bjp = braco(palco, jp, { ...pj, ombro: [150, 560], a1: 40, a2: 120, pose: 'punho', esq: true, relogio: true });
-  const djp = braco(palco, jp, { ...pj, ombro: [450, 560], a1: -40, a2: -110, pose: 'aponta' });
+  const djp = braco(palco, jp, { ...pj, ombro: [450, 560], a1: -40, a2: -110, pose: 'aberta' });
   djp.onda('a2', 10, 0.25, { ate: t0 + 2 });
   const bl = balao(palco, cena, 'ATRASADOS!', { x: 640, y: 470 }, { tam: 56, cauda: [-40, 80] });
   bl.estala(t0 + 0.3, 0.3).vai(t0 + 2.2, 0.2, { o: 0 }, 'linear');
+
+  // público atrás das cordas e fotógrafos com flash
+  const r2 = sorteio(77);
+  const publico = [];
+  for (let x = 60; x < 600; x += 95) publico.push([x, 900 + r2() * 20, 0.42]);
+  for (let x = 1330; x < 1900; x += 95) publico.push([x, 900 + r2() * 20, 0.42]);
+  publico.forEach(([x, y, s], k) => figurante(palco, cena, { x, y, s }, { ...sorteiaFigurante(r2, { expr: 'grita', bracos: 'cima', fase: k, periodo: 0.3 }) }).onda('y', 8, 0.3, { fase: k }));
+  const camera = `<g transform="translate(0 -60)" stroke="${T}" stroke-width="4"><rect x="-44" y="-30" width="88" height="60" rx="8" fill="#1d1a18"/><circle r="20" fill="#4a4a5a"/><rect x="-30" y="-46" width="30" height="16" fill="#1d1a18"/></g>`;
+  [[200, 1010], [480, 1040], [1440, 1040], [1720, 1010]].forEach(([x, y], k) => {
+    const f = figurante(palco, cena, { x, y, s: 0.62 }, { costas: true, cabelo: ['careca', 'curto', 'bone', 'curto'][k], chapeu: k === 2 ? 'bone' : null, roupa: ['#34495e', '#7f8c8d', '#2c3e50', '#5a4a3a'][k], bracos: 'segura', objeto: camera });
+    const fl = palco.grupo(cena, { x: x + (k < 2 ? 40 : -40), y: y - 140, o: 0 }, { conteudo: `<path d="M0,-60 L14,-14 L60,0 L14,14 L0,60 L-14,14 L-60,0 L-14,-14 Z" fill="#fff"/><circle r="26" fill="#fff"/>` });
+    for (let tf = t0 + 0.2 + k * 0.23; tf < t1 - 1.4; tf += 0.55 + (k % 2) * 0.2) { fl.poe(tf, { o: 1, s: 0.4 }).vai(tf, 0.15, { s: 1.4, o: 0 }, 'sai'); som.efeito('tique', tf, { tom: 2.2, vol: 0.35 }); }
+  });
 
   // folhas da porta (fecham no fim)
   const folhaE = palco.grupo(cena, { x: 740, y: 560, sx: 0.12 }, { filtro: 'boil', conteudo: `<rect width="220" height="460" fill="#5a1a2a" ${c}/><circle cx="196" cy="240" r="12" fill="#c9a35a" ${c}/>` });

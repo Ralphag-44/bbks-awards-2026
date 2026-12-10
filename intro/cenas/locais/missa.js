@@ -3,7 +3,7 @@
    ele arrasta para o lado e vê a hora. */
 import { W, COR } from '../../motor/palco.js';
 import { sorteio } from '../../motor/tempo.js';
-import { braco, figurante, multidao, balao, reage, carimbo, insercao, OBJ, PELE, ROUPA } from '../kit.js';
+import { braco, figurante, multidao, balao, reage, carimbo, insercao, fumaca, OBJ, PELE, ROUPA } from '../kit.js';
 
 const T = COR.tinta;
 
@@ -36,38 +36,60 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
     <path d="M160,300 L400,300 L900,1100 L420,1100 Z" fill="#ffe7a8"/><path d="M1520,300 L1760,300 L1500,1100 L1020,1100 Z" fill="#ffe7a8"/></g>` })
     .onda('o', 0.25, 3.3);
 
+  /* padre de braços abertos, coroinhas, incenso e lustres */
+  const padre = figurante(palco, q, { x: 960, y: 440, s: 0.5 }, { cabelo: 'careca', pele: '#e8c2a8', roupa: '#f6efdc', expr: 'canta', oculos: true, bracos: 'cima', periodo: 4 * b,
+    extra: `<path d="M-40,108 L-30,330 M40,108 L30,330" stroke="#c9a35a" stroke-width="22"/><path d="M-6,180 h12 M0,170 v30" stroke="#c9a35a" stroke-width="6"/>` });
+  padre.onda('r', 2, 4 * b);
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: `<rect x="760" y="560" width="400" height="140" fill="#f6efdc" ${c}/><path d="M760,600 H1160" stroke="#c9a35a" stroke-width="10"/>
+    <path d="M940,580 h40 M960,566 v40" stroke="#c9a35a" stroke-width="8"/>` });
+  [[700, '#c0392b'], [1220, '#c0392b']].forEach(([x, cor], k) => {
+    const cr = figurante(palco, q, { x, y: 520, s: 0.36 }, { cabelo: 'franja', corCabelo: '#6b4a2e', roupa: cor, expr: 'fecha', gola: 'laco', bracos: 'segura',
+      objeto: `<g transform="translate(0 -50)"><rect x="-8" y="-90" width="16" height="110" fill="#f6efdc" stroke="${T}" stroke-width="3"/><path d="M0,-90 c-8,-12 -3,-24 0,-32 c3,8 8,20 0,32 Z" fill="#ffcf4a" stroke="${T}" stroke-width="2"/></g>` });
+    cr.onda('y', 3, 4 * b, { fase: k });
+  });
+  fumaca(palco, q, 1080, 540, { n: 7, cor: '#e8e0f0', alt: 320, semente: 6 });
+  [[560, 0], [1360, 1.5]].forEach(([x, f]) => {
+    const l = palco.grupo(q, { x, y: -100 }, { filtro: 'boil', conteudo: `<path d="M0,0 V200" stroke="${T}" stroke-width="4"/>
+      <path d="M-110,200 Q0,260 110,200" fill="none" stroke="#c9a35a" stroke-width="12"/><path d="M-110,200 Q0,260 110,200" fill="none" stroke="${T}" stroke-width="3"/>
+      ${[-100, -50, 0, 50, 100].map((dx) => `<rect x="${dx - 6}" y="${(200 + (1 - (dx / 110) ** 2) * 30 - 34).toFixed(0)}" width="12" height="30" fill="#f6efdc" stroke="${T}" stroke-width="2"/><path d="M${dx},${(200 + (1 - (dx / 110) ** 2) * 30 - 34).toFixed(0)} c-6,-8 -2,-16 0,-22 c2,6 6,14 0,22 Z" fill="#ffcf4a"/>`).join('')}` });
+    l.aplicaExtra = (e, t) => l.set('transform', `translate(${x} -100) rotate(${(Math.sin(t * 1.3 + f) * 3).toFixed(2)})`);
+  });
+
   /* bancos: três fileiras de fiéis de frente para a câmera */
   const banco = (y, alt) => `<path d="M-200,${y} H${W + 200} V${y + alt} H-200 Z" fill="#7a4a2a" ${c}/><path d="M-200,${y + 16} H${W + 200}" stroke="#a8693e" stroke-width="8"/>`;
   const fiel = (rr) => ({ expr: rr() < 0.7 ? 'canta' : 'fecha', oculos: rr() < 0.25, cabelo: ['curto', 'coque', 'careca', 'longo', 'ondulado'][Math.floor(rr() * 5)], gola: rr() < 0.3 ? 'gravata' : null, corCabelo: rr() < 0.4 ? '#9a9a9a' : ['#1d1a18', '#3b2a20', '#6b4a2e'][Math.floor(rr() * 3)] });
   const fila = (y, s, semente, buraco) => {
     const pos = [];
-    for (let x = -40; x < W + 80; x += 250 * s + r() * 40) if (!buraco || Math.abs(x - buraco) > 290) pos.push([x, y, s]);
+    for (let x = -40; x < W + 80; x += 250 * s + r() * 40) if (!buraco || Math.abs(x - buraco) > 200) pos.push([x, y, s]);
     multidao(palco, q, pos, { semente, extra: fiel, balanca: 4, periodo: 4 * b });
   };
-  fila(640, 0.55, 3); palco.grupo(q, {}, { filtro: 'boil', conteudo: banco(700, 70) });
-  fila(760, 0.72, 4, 960);
+  fila(620, 0.45, 3); palco.grupo(q, {}, { filtro: 'boil', conteudo: banco(668, 60) });
+  fila(740, 0.58, 4, 960);
   // a senhora do lado (canta; depois faz "shhh")
   const senhora = { cabelo: 'coque', corCabelo: '#9a9a9a', oculos: true, roupa: '#8e44ad', pele: '#f1d0bb' };
-  const sCanta = figurante(palco, q, { x: 1235, y: 760, s: 0.72 }, { ...senhora, expr: 'canta' });
-  const sBrava = figurante(palco, q, { x: 1235, y: 760, s: 0.72, o: 0 }, { ...senhora, expr: 'bravo' });
+  const sCanta = figurante(palco, q, { x: 1140, y: 740, s: 0.58 }, { ...senhora, expr: 'canta' });
+  const sBrava = figurante(palco, q, { x: 1140, y: 740, s: 0.58, o: 0 }, { ...senhora, expr: 'bravo' });
   sCanta.onda('y', 4, 4 * b);
 
   // Wendel na fila do meio, com o hinário
-  const wd = palco.personagem('wendel', q, { x: 960, y: 690, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
+  const wd = palco.personagem('wendel', q, { x: 960, y: 768, s: 0.44 }, { cenario: false, moldura: null, faixa: false });
   wd.onda('r', 2, 4 * b);
   const pe = { pele: PELE.wendel, manga: ROUPA.wendel };
-  const bE = braco(palco, wd, { ...pe, ombro: [150, 560], a1: 30, a2: 110, pose: 'punho', esq: true, objeto: OBJ.livro, mangaAnte: 0.5 });
+  const bE = braco(palco, wd, { ...pe, ombro: [150, 560], a1: 40, a2: 135, pose: 'punho', esq: true, objeto: OBJ.livro, mangaAnte: 0.5 });
   const bD = braco(palco, wd, { ...pe, ombro: [450, 560], a1: -30, a2: -110, pose: 'punho', mangaAnte: 0.5 });
-  palco.grupo(q, {}, { filtro: 'boil', conteudo: banco(860, 80) });
-  fila(940, 0.95, 5);
-  palco.grupo(q, {}, { filtro: 'boil', conteudo: banco(1020, 120) });
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: banco(810, 70) });
+  fila(900, 0.78, 5);
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: banco(980, 120) });
+
+  /* câmera: a igreja inteira, depois o Wendel */
+  q.planos({ a0, a1, h0 }, { largo: [960, 540, 1], passeio: [960, 500, 1.06], close: [980, 720, 2.2], tClose: 2.8, hora: [980, 720, 2.2] });
 
   // notas do coral
   for (let k = 0; k < 3; k++) som.efeito('murmurio', a0 + k * 4 * b, { dur: 2.2, vol: 0.4 });
 
   /* ---------- hora: celular, 3 curtidas, arrasta, vê a hora ---------- */
   som.efeito('vibra', h0, { vol: 0.9 });
-  wd.vai(h0, 0.08, { x: 968 }, 'linear').vai(h0 + 0.08, 0.08, { x: 952 }, 'linear').vai(h0 + 0.16, 0.08, { x: 960 }, 'linear');
+  wd.vai(h0, 0.08, { x: 966 }, 'linear').vai(h0 + 0.08, 0.08, { x: 954 }, 'linear').vai(h0 + 0.16, 0.08, { x: 960 }, 'linear');
   bD.vai(h0 + 0.2, 0.3, { a1: -10, a2: -150 }, 'suave');
   const tIn = h0 + 0.55, tOut = h0 + 8 * b - 0.9;
   const ins = insercao(palco, cena, tIn, tOut, { tipo: 'celular', cor: '#6a5a8a', pele: PELE.wendel, manga: ROUPA.wendel, notifs: ['Júlia curtiu sua foto|agora', 'Mariana curtiu sua foto|agora', 'Bia curtiu sua foto|agora'] });
@@ -90,9 +112,9 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
   aviso.estala(tArr + 0.4, 0.3).onda('s', 0.06, 0.3, { de: tArr + 0.7 });
   ins.zoom.vai(tArr + 0.4, 0.5, { s: 1.6, y: 760 }, 'forte');
   for (let k = 0; k < 2; k++) som.efeito('tique', tArr + 0.4 + k * b, { tom: 1.2 });
-  reage(palco, q, wd, tOut + 0.05, { x: 1180, y: 330, som, forte: true });
-  bE.vai(tOut + 0.05, 0.2, { a1: 120, a2: 40 }, 'sai'); // o hinário voa
+  reage(palco, cena, wd, tOut + 0.05, { ...q.naTela(tOut, 1060, 620), som, forte: true, pulo: 30 });
+  bE.vai(tOut + 0.05, 0.2, { a1: -120, a2: -40 }, 'sai'); // o hinário voa
   sCanta.poe(tOut + 0.35, { o: 0 }); sBrava.poe(tOut + 0.35, { o: 1 });
-  balao(palco, q, 'SHHH!', { x: 1290, y: 640 }, { tam: 60, cauda: [-40, 80] }).estala(tOut + 0.4, 0.3);
-  carimbo(palco, q, tOut + 0.2, { x: 520, y: 260 });
+  balao(palco, cena, 'SHHH!', { ...q.naTela(tOut, 1170, 680) }, { tam: 60, cauda: [-40, 80] }).estala(tOut + 0.4, 0.3);
+  carimbo(palco, cena, tOut + 0.2, { x: 420, y: 260 });
 }

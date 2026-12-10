@@ -27,7 +27,7 @@ export const config = { bpm: 100, fps: 30, duracao: 96 };
 
 const LOCAIS = [
   { nome: 'Revolução', monta: revolucao, legenda: 'Petrogrado, 1917', musica: 'marcha', hora: 1 },
-  { nome: 'Prehevil', monta: prehevil, legenda: 'Prehevil', musica: 'jazz', hora: 1 },
+  { nome: 'Prehevil', monta: prehevil, legenda: 'PRHVL Bop, Prehevil', musica: 'jazz', hora: 1 },
   { nome: 'Quarto', monta: quarto, legenda: 'O quarto do Thiago', musica: 'violao', hora: 1 },
   { nome: 'Missa', monta: missa, legenda: 'Missa das sete', musica: 'orgao', hora: 2 },
   { nome: 'Balada', monta: balada, legenda: 'A balada', musica: 'eletronica', hora: 1 },
