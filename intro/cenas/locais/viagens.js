@@ -8,7 +8,8 @@
    Cada função recebe (ctx, t0, t1) e devolve a cena. */
 import { W, COR } from '../../motor/palco.js';
 import { sorteio } from '../../motor/tempo.js';
-import { braco, corpo, corredor, balao, figuranteSVG, multidao, bandeira, quadro, OBJ, PELE, ROUPA } from '../kit.js';
+import { braco, corpo, corredor, balao, figuranteSVG, multidao, bandeira, quadro, maoSVG, OBJ, PELE, ROUPA } from '../kit.js';
+import { npc } from '../npcs.js';
 
 const T = COR.tinta;
 const NS = 'http://www.w3.org/2000/svg';
@@ -64,35 +65,94 @@ export function aeroporto({ palco, som }, t0, t1) {
       <rect x="100" y="250" width="560" height="80" rx="12" fill="#2b3a55"/></g>
     <text x="380" y="308" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="64" fill="#f2c14e">AEROPORTO</text>
     <path d="M330,215 l40,-8 l60,-40 l14,4 l-30,46 l50,-4 l12,-14 l10,2 l-6,24 l-110,22 Z" fill="#f6efdc" ${c}/>` });
-  // Theo corre até a porta e entra
-  const theo = corre(palco, q, 'theo', -260, 770, 0.38, { calca: '#2b2b33', fase: 1, objeto: OBJ.cigarro });
-  const tPorta = t0 + 1.7;
-  theo.poe(t0, { o: 1 }).vai(t0, tPorta - t0, { x: 660 }, 'linear').vai(tPorta - 0.15, 0.15, { o: 0, s: 0.3 }, 'linear');
-  som.efeito('chicote', tPorta - 0.1, { vol: 0.35, dur: 0.3, tom: 1.4 });
-  // avião na pista, com o Theo na janela
-  const aviao = palco.grupo(q, { x: 1250, y: 860, s: 0.85 }, { ancora: [0, 0] });
+  // avião na pista, com a porta da frente aberta e a escadinha encostada
+  const AX = 1250, AY = 840, AS = 1.5;
+  const aviao = palco.grupo(q, { x: AX, y: AY, s: AS }, { ancora: [0, 0] });
   palco.grupo(aviao, {}, { filtro: 'boil', conteudo: `<g ${c}>
     <path d="M-420,-150 L-340,-150 L-240,-60 L-380,-60 Z" fill="#2e86ab"/>
     <path d="M-400,-60 C-400,-120 -300,-130 -200,-130 L260,-130 C360,-130 430,-90 440,-40 C430,10 380,20 300,20 L-330,20 C-390,20 -400,-10 -400,-60 Z" fill="#f6f6f2"/>
     <path d="M-400,-40 H420" stroke="#2e86ab" stroke-width="16"/>
     <path d="M350,-110 C380,-108 410,-90 420,-70 L350,-70 Z" fill="#2b3a55"/>
-    ${Array.from({ length: 9 }, (_, i) => `<circle cx="${-300 + i * 62}" cy="-80" r="16" fill="#bfe0f6" stroke-width="3"/>`).join('')}
+    ${Array.from({ length: 8 }, (_, i) => `<circle cx="${-300 + i * 62}" cy="-80" r="16" fill="#bfe0f6" stroke-width="3"/>`).join('')}
+    <rect x="276" y="-118" width="56" height="112" rx="12" fill="#1d1a2a"/>
     <path d="M-60,-10 L120,-10 L-20,110 L-140,110 Z" fill="#d9d9d4"/>
-    <path d="M-30,20 V58 M170,20 V58" stroke-width="8"/><circle cx="-30" cy="64" r="16" fill="#1d1a18"/><circle cx="170" cy="64" r="16" fill="#1d1a18"/></g>` });
-  palco.grupo(aviao, {}, { filtro: 'boil', conteudo: `<circle cx="250" cy="-80" r="38" fill="#bfe0f6" ${c}/>` });
-  const jt = janela(palco, aviao, 'theo', 250, -66, 0.14, `<circle cx="250" cy="-80" r="34"/>`);
-  palco.grupo(aviao, {}, { filtro: 'boil', conteudo: `<circle cx="250" cy="-80" r="38" fill="none" stroke="${T}" stroke-width="6"/>` });
-  jt.estala(tPorta + 0.4, 0.3);
+    <path d="M-30,20 V58 M200,20 V58" stroke-width="8"/><circle cx="-30" cy="64" r="16" fill="#1d1a18"/><circle cx="200" cy="64" r="16" fill="#1d1a18"/></g>` });
+  const portaA = palco.grupo(aviao, { o: 0 }, { filtro: 'boil', conteudo: `<rect x="276" y="-118" width="56" height="112" rx="12" fill="#f6f6f2" ${c}/><path d="M286,-60 h20" stroke="${T}" stroke-width="5"/>` });
+  palco.grupo(aviao, {}, { filtro: 'boil', conteudo: `<circle cx="188" cy="-80" r="38" fill="#bfe0f6" ${c}/>` });
+  const jt = janela(palco, aviao, 'theo', 188, -66, 0.14, `<circle cx="188" cy="-80" r="34"/>`);
+  palco.grupo(aviao, {}, { filtro: 'boil', conteudo: `<circle cx="188" cy="-80" r="38" fill="none" stroke="${T}" stroke-width="6"/>` });
+  // onde a porta fica na cena
+  const PX = AX + 304 * AS, PY = AY - 8 * AS; // chão da porta
+  const BX = PX - 180, BY = 962;               // pé da escada
+  // a escadinha (num carrinho)
+  const escada = palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>
+    <path d="M${BX - 60},${BY} L${PX - 20},${PY} L${PX + 10},${PY} L${PX + 10},${PY + 30} L${BX + 20},${BY + 20} L${BX - 70},${BY + 20} Z" fill="#c9c4b7"/>
+    ${Array.from({ length: 7 }, (_, k) => { const u = (k + 1) / 8, x = BX - 60 + (PX - 20 - BX + 60) * u, y = BY + (PY - BY) * u; return `<path d="M${x.toFixed(0)},${y.toFixed(0)} h34" stroke-width="4"/>`; }).join('')}
+    <path d="M${BX - 60},${BY - 90} L${PX - 20},${PY - 90} M${BX - 60},${BY} V${BY - 90} M${PX - 20},${PY} V${PY - 90}" fill="none" stroke-width="6"/>
+    <rect x="${BX - 130}" y="${BY + 10}" width="240" height="40" rx="8" fill="#f2c14e"/><circle cx="${BX - 90}" cy="${BY + 54}" r="18" fill="#1d1a18"/><circle cx="${BX + 70}" cy="${BY + 54}" r="18" fill="#1d1a18"/></g>` });
+  // o Theo corre do terminal até a escada (na frente da escada)
+  const theo = corre(palco, q, 'theo', 380, 985, 0.22, { calca: '#2b2b33', fase: 1 });
+  const theoPe = pessoa(palco, q, 'theo', PX - 14, PY, 0.19, { calca: '#2b2b33', o: 0 });
+  // tempos
+  const tSai = t0, tPe = t0 + 1.5, tTopo = t0 + 2.4, tEntra = t0 + 3.3, tJan = t0 + 3.9, tRola = t0 + 4.7, tSobe = t0 + 5.7;
+  theo.poe(tSai, { o: 1 }).vai(tSai, tPe - tSai, { x: BX - 50, y: BY - 290 * 0.22, s: 0.22 }, 'linear');
+  theo.vai(tPe, tTopo - tPe, { x: PX - 30, y: PY - 290 * 0.2, s: 0.2 }, 'linear').poe(tTopo, { o: 0 });
+  som.efeito('chicote', tSai, { vol: 0.35, dur: 0.3, tom: 1.4 });
+  for (let k = 0; k < 6; k++) som.efeito('tique', tPe + k * 0.14, { tom: 0.7, vol: 0.4 });
+  // lá em cima, vira e acena
+  theoPe.poe(tTopo, { o: 1 });
+  theoPe.bD.vai(tTopo, 0.2, { a1: 160, a2: 10 }, 'sai').onda('a2', 30, 0.25, { de: tTopo + 0.2, ate: tEntra - 0.1 });
+  balao(palco, q, 'FUI, POA!', { x: PX - 230, y: PY - 260 }, { tam: 50, cauda: [-80, 80] }).estala(tTopo + 0.1, 0.3).vai(tEntra, 0.15, { o: 0 }, 'linear');
+  theoPe.vai(tEntra, 0.2, { x: PX + 6, o: 0, s: 0.17 }, 'entra');
+  portaA.poe(tEntra + 0.3, { o: 1 });
+  som.efeito('porta', tEntra + 0.3, { vol: 0.6 });
+  // a escadinha vai embora
+  escada.vai(tEntra + 0.5, 0.9, { x: -700 }, 'entra');
+  // ele aparece na janelinha
+  jt.estala(tJan + 0.1, 0.3);
   // rola e decola
-  const tRola = t0 + 2.2, tSobe = t0 + 3.2;
-  aviao.vai(tRola, tSobe - tRola, { x: 1700 }, 'sai').vai(tSobe, t1 - tSobe + 0.3, { x: 2700, y: 220, r: -16, s: 0.55 }, 'entra');
-  som.efeito('jato', tRola, { dur: t1 - tRola, vol: 0.9 });
-  q.corta(t0 - 0.3, 380, 620, 1.45);
-  q.foca(t0, tPorta - t0, 660, 600, 1.45, 'linear');
-  q.foca(tPorta + 0.1, 0.35, 1462, 792, 2.6, 'forte');   // o Theo na janelinha
-  q.foca(tRola - 0.1, 0.8, 1300, 560, 1.05, 'suave');
-  q.foca(tRola + 0.7, t1 - tRola - 0.7, 1400, 480, 1, 'linear');
+  aviao.vai(tRola, tSobe - tRola, { x: 1900 }, 'sai').vai(tSobe, t1 - tSobe + 0.3, { x: 3000, y: 160, r: -16, s: 0.8 }, 'entra');
+  som.efeito('jato', tRola - 0.3, { dur: t1 - tRola + 0.3, vol: 0.9 });
+  q.corta(t0 - 0.3, 700, 700, 1.5);
+  q.foca(tSai + 0.2, tPe - tSai - 0.2, 1250, 760, 1.4, 'suave');
+  q.foca(tPe, tTopo - tPe, PX - 140, PY - 80, 1.9, 'suave');
+  q.foca(tJan, 0.35, AX + 188 * AS, AY - 80 * AS, 3.2, 'forte');   // o Theo na janelinha
+  q.foca(tRola - 0.1, 0.8, 1300, 620, 1, 'suave');
+  q.foca(tSobe, t1 - tSobe, 1500, 460, 0.95, 'linear');
   return cena;
+}
+
+/** o jatinho customizado da Eras Tour (bico para a direita, ~ -540..470 de largura,
+ *  rodas tocando y = 150): branco com a faixa ondulada nas cores das eras */
+function jatoEras() {
+  const ERAS = ['#e8c36a', '#2f9e5a', '#8e5bb5', '#b3202a', '#8ec5e8', '#1d1a18', '#f6a8cf', '#a8a8a8', '#b5703a', '#2b3a7a'];
+  const fus = 'M-440,-40 C-440,-92 -390,-112 -300,-112 L260,-112 C370,-112 450,-78 478,-30 C448,10 384,22 300,22 L-330,22 C-404,22 -440,2 -440,-40 Z';
+  const faixa = ERAS.map((cr, k) => { const x0 = -440 + k * 92; return `<path d="M${x0},-20 C${x0 + 30},${-34} ${x0 + 62},${-6} ${x0 + 92},-20 L${x0 + 92},4 C${x0 + 62},${18} ${x0 + 30},${-10} ${x0},4 Z" fill="${cr}" stroke="none"/>`; }).join('');
+  const brilho = (x, y, r) => `<path d="M${x},${y - r} L${x + r * 0.25},${y - r * 0.25} L${x + r},${y} L${x + r * 0.25},${y + r * 0.25} L${x},${y + r} L${x - r * 0.25},${y + r * 0.25} L${x - r},${y} L${x - r * 0.25},${y - r * 0.25} Z" fill="#f2c14e" stroke="${T}" stroke-width="2"/>`;
+  return `<g ${c}>
+    <!-- cauda em T -->
+    <path d="M-400,-100 L-470,-300 L-404,-300 L-300,-110 Z" fill="#fbf6fa"/>
+    <path d="M-540,-312 L-380,-312 L-392,-288 L-530,-288 Z" fill="#c9a0dc"/>
+    <path d="M-446,-232 L-424,-176" stroke="#f6a8cf" stroke-width="10"/>
+    <!-- trem de pouso -->
+    <path d="M-150,20 V120 M330,20 V120" stroke-width="10"/><circle cx="-150" cy="132" r="18" fill="#1d1a18"/><circle cx="330" cy="132" r="18" fill="#1d1a18"/>
+    <!-- fuselagem branca, com a faixa das eras -->
+    <clipPath id="jatoEras"><path d="${fus}"/></clipPath>
+    <path d="${fus}" fill="#fbf6fa"/>
+    <g clip-path="url(#jatoEras)">${faixa}<path d="M-440,-112 H480 V-96 H-440 Z" fill="#efe4f4" stroke="none"/></g>
+    <path d="${fus}" fill="none"/>
+    ${Array.from({ length: 7 }, (_, i) => `<rect x="${-230 + i * 58}" y="-102" width="28" height="26" rx="11" fill="#bfe0f6" stroke-width="3"/>`).join('')}
+    <!-- motor traseiro -->
+    <path d="M-250,-108 L-230,-130" stroke-width="10"/>
+    <path d="M-370,-150 C-370,-176 -150,-176 -130,-150 C-150,-122 -370,-122 -370,-150 Z" fill="#efe4f4"/><ellipse cx="-136" cy="-150" rx="10" ry="22" fill="#3a3a40"/>
+    <!-- asa -->
+    <path d="M-80,0 L150,0 L-30,130 L-170,130 Z" fill="#e6d6ee"/>
+    <path d="M-170,130 L-30,130" stroke="#c9a0dc" stroke-width="8"/>
+    ${brilho(-260, -60, 16)}${brilho(140, -2, 12)}${brilho(-100, 60, 10)}
+  </g>
+  <text x="-40" y="-28" text-anchor="middle" font-family="'Playfair Display', 'Bodoni Moda', Didot, Georgia, serif" font-weight="900" font-size="34" letter-spacing="5" fill="${T}" stroke="none">THE ERAS TOUR</text>
+  <text x="-448" y="-196" text-anchor="middle" font-family="'Playfair Display', Didot, Georgia, serif" font-weight="900" font-size="54" fill="${T}" stroke="none">TS</text>
+  <text x="-438" y="-150" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="34" fill="#c81d25" stroke="none">13</text>`;
 }
 
 /* ===================================================================== */
@@ -111,48 +171,42 @@ export function jatinho({ palco, som }, t0, t1) {
   palco.grupo(q, {}, { conteudo: `<g filter="url(#jatBrilho)"><text x="290" y="490" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="110" fill="none" stroke="#ff4fb0" stroke-width="8">BALADA</text></g>
     <defs><filter id="jatBrilho" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` });
   // Pedro na porta da balada, liga para alguém
-  const pedro = pessoa(palco, q, 'pedro', 620, 980, 0.36, { calca: '#3a3a40', objD: OBJ.celular });
+  const pedro = pessoa(palco, q, 'pedro', 560, 990, 0.24, { calca: '#3a3a40', objD: OBJ.celular });
   pedro.bD.vai(t0 + 0.2, 0.35, { a1: 25, a2: 150 }, 'suave');
   som.efeito('tocaFone', t0 + 0.6, { vol: 0.8 });
-  balao(palco, q, 'Alô, Taylor? Me busca?', { x: 820, y: 470 }, { tam: 50, cauda: [-80, 80] }).estala(t0 + 0.7, 0.3).vai(t0 + 2.4, 0.2, { o: 0 }, 'linear');
-  // o jatinho particular dela, ela pilotando
+  balao(palco, q, 'Alô, Taylor? Me busca?', { x: 760, y: 600 }, { tam: 50, cauda: [-80, 80] }).estala(t0 + 0.7, 0.3).vai(t0 + 2.4, 0.2, { o: 0 }, 'linear');
+  // o jatinho particular dela, pintado da Eras Tour, ela pilotando
   const jato = palco.grupo(q, { x: -700, y: 80, s: 0.55, r: 10 }, { ancora: [0, 0] });
-  palco.grupo(jato, {}, { filtro: 'boil', conteudo: `<g ${c}>
-    <path d="M-380,-150 L-300,-150 L-220,-50 L-360,-50 Z" fill="#c9a0dc"/>
-    <path d="M-380,-50 C-380,-110 -300,-120 -200,-120 L240,-120 C330,-120 410,-80 420,-30 C410,15 360,20 280,20 L-320,20 C-370,20 -380,-10 -380,-50 Z" fill="#fbf3f8"/>
-    <path d="M-380,-30 H410" stroke="#c9a0dc" stroke-width="14"/><path d="M-380,-8 H400" stroke="#e8b4d0" stroke-width="6"/>
-    ${Array.from({ length: 5 }, (_, i) => `<rect x="${-260 + i * 70}" y="-96" width="36" height="30" rx="12" fill="#bfe0f6" stroke-width="3"/>`).join('')}
-    <path d="M-40,-10 L110,-10 L0,90 L-110,90 Z" fill="#e6d6ee"/>
-    <path d="M-20,20 V54 M160,20 V54" stroke-width="7"/><circle cx="-20" cy="60" r="14" fill="#1d1a18"/><circle cx="160" cy="60" r="14" fill="#1d1a18"/></g>
-    <text x="-320" y="-80" font-family="'Gochi Hand', cursive" font-size="44" fill="#7a3a8a" stroke="none">TS</text>
-    <text x="-330" y="10" font-family="'Gochi Hand', cursive" font-size="30" fill="#c81d25" stroke="none">13</text>` });
-  // cabine: a Taylor pilotando (franja loira, batom vermelho, fone de piloto)
-  const cab = `<path d="M230,-116 C320,-116 392,-84 404,-40 L230,-40 Z"/>`;
-  palco.grupo(jato, {}, { filtro: 'boil', conteudo: `<path d="M230,-116 C320,-116 392,-84 404,-40 L230,-40 Z" fill="#bfe0f6"/>` });
+  palco.grupo(jato, {}, { filtro: 'boil', conteudo: jatoEras() });
+  // cabine: a Taylor pilotando (busto dela recortado no para-brisa, com fone de piloto)
+  const cab = 'M300,-108 C380,-104 438,-74 458,-38 L300,-38 Z';
+  palco.grupo(jato, {}, { filtro: 'boil', conteudo: `<path d="${cab}" fill="#bfe0f6"/>` });
   const tay = palco.grupo(jato, {});
-  tay.el.innerHTML = `<clipPath id="cabTay">${cab}</clipPath>`;
+  tay.el.innerHTML = `<clipPath id="cabTay"><path d="${cab}"/></clipPath>`;
   const tayD = palco.grupo(tay, {});
   tayD.el.setAttribute('clip-path', 'url(#cabTay)');
-  const taylor = palco.grupo(tayD, { x: 300, y: -60, s: 0.3 }, { filtro: 'boil', conteudo: figuranteSVG({ cabelo: 'franja', corCabelo: '#f0d28a', pele: '#f8dccb', roupa: '#e8e0f0', expr: 'sorri',
-    acima: `<path d="M-24,36 q24,26 48,0 Z" fill="#c8102e" stroke="${T}" stroke-width="4"/><ellipse cx="-26" cy="2" rx="7" ry="9" fill="#2e86ab"/><ellipse cx="26" cy="2" rx="7" ry="9" fill="#2e86ab"/>
-      <path d="M-80,-10 C-84,-90 84,-90 80,-10" fill="none" stroke="#3a3a40" stroke-width="10"/><rect x="-96" y="-20" width="26" height="46" rx="10" fill="#3a3a40"/><rect x="70" y="-20" width="26" height="46" rx="10" fill="#3a3a40"/><path d="M-84,26 C-70,60 -40,60 -20,50" fill="none" stroke="#3a3a40" stroke-width="5"/>` }) });
-  palco.grupo(jato, {}, { filtro: 'boil', conteudo: `<path d="M230,-116 C320,-116 392,-84 404,-40 L230,-40 Z" fill="none" ${c}/>` });
+  const taylor = npc(palco, tayD, 'taylor', { x: 372, y: -66, s: 0.2 });
+  palco.grupo(taylor, {}, { conteudo: `<g stroke="${T}" stroke-width="6"><path d="M178,330 C150,40 450,40 422,330" fill="none" stroke="#3a3a40" stroke-width="22"/>
+    <rect x="150" y="290" width="60" height="110" rx="24" fill="#3a3a40"/><rect x="390" y="290" width="60" height="110" rx="24" fill="#3a3a40"/>
+    <path d="M190,390 C200,460 240,470 270,450" fill="none" stroke="#3a3a40" stroke-width="10"/><circle cx="272" cy="450" r="12" fill="#3a3a40"/></g>` });
+  palco.grupo(jato, {}, { filtro: 'boil', conteudo: `<path d="${cab}" fill="#fff" opacity=".12"/><path d="M330,-100 L360,-46 M360,-104 L392,-46" stroke="#fff" stroke-width="6" opacity=".4"/><path d="${cab}" fill="none" ${c}/>` });
   // porta com escadinha
-  const porta = palco.grupo(jato, { x: 120, y: -96, sy: 1 }, { filtro: 'boil', conteudo: `<rect x="-34" y="0" width="68" height="110" rx="10" fill="#e8b4d0" ${c}/>` });
-  const escada = palco.grupo(jato, { x: 120, y: 14, o: 0, sy: 0 }, { filtro: 'boil', conteudo: `<path d="M-34,0 L34,0 L60,150 L-60,150 Z" fill="#c9c4b7" ${c}/>${[30, 70, 110].map((y) => `<path d="M${-34 - y * 0.17},${y} H${34 + y * 0.17}" stroke="${T}" stroke-width="4"/>`).join('')}` });
+  const porta = palco.grupo(jato, { x: 230, y: -100, sy: 1 }, { filtro: 'boil', conteudo: `<rect x="-36" y="0" width="72" height="116" rx="14" fill="#fbf6fa" ${c}/><path d="M-26,40 h52" stroke="#c9a0dc" stroke-width="6"/>` });
+  const escada = palco.grupo(jato, { x: 230, y: 16, o: 0, sy: 0 }, { filtro: 'boil', conteudo: `<path d="M-36,0 L36,0 L64,140 L-64,140 Z" fill="#e8dff0" ${c}/>${[30, 66, 102].map((y) => `<path d="M${-36 - y * 0.2},${y} H${36 + y * 0.2}" stroke="${T}" stroke-width="4"/>`).join('')}` });
   const tPousa = t0 + 2.3, tChao = t0 + 3.7;
-  jato.vai(tPousa, tChao - tPousa, { x: 1260, y: 800, s: 1, r: 0 }, 'sai');
+  jato.vai(tPousa, tChao - tPousa, { x: 1160, y: 770, s: 1.4, r: 0 }, 'sai');
+  q.el.appendChild(pedro.el); // o Pedro fica na frente do jato
   som.efeito('jato', tPousa, { dur: 1.6, vol: 0.8 });
   palco.tremor(tChao, 8, 0.3);
   taylor.onda('r', 3, 0.8, { de: tChao });
-  balao(palco, q, 'Entra, Pedro!', { x: 1500, y: 560 }, { tam: 50, cauda: [-20, 90] }).estala(tChao + 0.2, 0.3).vai(tChao + 1.6, 0.2, { o: 0 }, 'linear');
+  balao(palco, q, 'Entra, Pedro!', { x: 1560, y: 470 }, { tam: 50, cauda: [-20, 90] }).estala(tChao + 0.2, 0.3).vai(tChao + 1.6, 0.2, { o: 0 }, 'linear');
   const tAbre = tChao + 0.4;
   porta.vai(tAbre, 0.2, { sy: 0.05 }, 'sai');
   escada.poe(tAbre + 0.1, { o: 1 }).vai(tAbre + 0.1, 0.25, { sy: 1 }, 'volta');
   // Pedro vai até a escada e entra
   const tVai = tAbre + 0.5;
   pedro.bD.vai(tVai - 0.2, 0.2, { a1: 10, a2: 8 }, 'suave');
-  pedro.vai(tVai, 0.8, { x: 1380, y: 980 - 932 * 0.3, s: 0.3 }, 'suave').vai(tVai + 0.8, 0.2, { o: 0 }, 'linear');
+  pedro.vai(tVai, 0.5, { x: 1400, y: 990 - 932 * 0.22, s: 0.22 }, 'suave').vai(tVai + 0.5, 0.3, { x: 1482, y: 800 - 932 * 0.19, s: 0.19 }, 'linear').vai(tVai + 0.8, 0.2, { o: 0 }, 'linear');
   pedro.onda('y', 10, 0.25, { de: tVai, ate: tVai + 0.8 });
   const tFecha = tVai + 1.05;
   escada.vai(tFecha, 0.15, { sy: 0, o: 0 }, 'entra');
@@ -164,13 +218,13 @@ export function jatinho({ palco, som }, t0, t1) {
   som.efeito('jato', tDec, { dur: t1 - tDec, vol: 1 });
   for (let k = 0; k < 8; k++) {
     const tk = tDec + 0.15 + k * 0.12, u = Math.min(1, (tk - tDec) / (t1 - tDec + 0.3)) ** 2;
-    palco.forma(q, `<path d="M0,-30 L8,-8 L30,0 L8,8 L0,30 L-8,8 L-30,0 L-8,-8 Z" fill="#fff6c2"/>`, { x: 1260 + (2600 - 1260) * u - 300, y: 800 + (150 - 800) * u + 20, o: 0 })
+    palco.forma(q, `<path d="M0,-30 L8,-8 L30,0 L8,8 L0,30 L-8,8 L-30,0 L-8,-8 Z" fill="#fff6c2"/>`, { x: 1160 + (2600 - 1160) * u - 400, y: 770 + (150 - 770) * u + 20, o: 0 })
       .estala(tk, 0.25).vai(tk + 0.3, 0.4, { o: 0 }, 'linear');
   }
-  q.corta(t0 - 0.3, 700, 760, 1.5);
+  q.corta(t0 - 0.3, 640, 780, 1.9);
   q.foca(tPousa - 0.3, 1.0, 960, 560, 1, 'suave');
-  q.foca(tChao + 0.05, 0.35, 1560, 720, 2.6, 'forte');  // a Taylor na cabine
-  q.foca(tChao + 1.4, 0.4, 1100, 660, 1.15, 'suave');
+  q.foca(tChao + 0.05, 0.35, 1660, 690, 3.2, 'forte');  // a Taylor na cabine
+  q.foca(tChao + 1.4, 0.4, 1120, 700, 1.1, 'suave');
   q.foca(tDec, 1.2, 1300, 520, 1, 'suave');
   return cena;
 }
@@ -219,20 +273,42 @@ export function helicopteroCena({ palco, som }, t0, t1) {
     <path d="${`M${DX + 970},380 V510 M${DX + 905},445 H${DX + 1035}`}" stroke-width="5"/></g>` });
   const thiago = janela(palco, q, 'thiago', DX + 1035, 460, 0.18, `<rect x="${DX + 970}" y="380" width="130" height="130"/>`, 1);
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<rect x="${DX + 970}" y="380" width="130" height="130" fill="none" ${c}/><rect x="${DX + 955}" y="508" width="160" height="16" fill="#8a5a32" ${c}/>` });
-  // helicóptero pousado no ato, Calvo corre e sobe
-  const heli = helicoptero(palco, q, { x: 1000, y: 560, s: 0.85 });
+  // o helicóptero paira em cima do ato e solta uma escada de corda; o Calvo sobe por ela
+  const HX = 1000, HY = 330, HS = 0.85;
+  const heli = helicoptero(palco, q, { x: HX, y: HY, s: HS });
+  const LX = 40, LY = 120, LL = (975 - HY) / HS - LY; // escada até o chão
+  const escada = palco.grupo(heli, { x: LX, y: LY }, { filtro: 'boil', conteudo: `<g stroke="${T}" stroke-linecap="round">
+    <path d="M-34,0 V${LL} M34,0 V${LL}" stroke="#c9a35a" stroke-width="9"/><path d="M-34,0 V${LL} M34,0 V${LL}" stroke-width="2.5" fill="none"/>
+    ${Array.from({ length: Math.floor(LL / 46) }, (_, k) => `<path d="M-40,${30 + k * 46} H40" stroke="#8a5a32" stroke-width="12"/>`).join('')}</g>` });
+  heli.el.insertBefore(escada.el, heli.el.firstChild);
+  escada.onda('r', 2, 0.9);
   const fC = janela(palco, heli.faces, 'calvo', 120, 0, 0.2, `<circle cx="140" cy="-6" r="104"/>`);
   const fT = janela(palco, heli.faces, 'thiago', 190, 10, 0.19, `<circle cx="140" cy="-6" r="104"/>`);
-  const calvo = pessoa(palco, q, 'calvo', 520, 980, 0.34, { calca: '#3b4a66', sapato: '#f6efdc' });
+  const CS = 0.34, EX = HX + LX * HS;
+  const calvo = pessoa(palco, q, 'calvo', 520, 980, CS, { calca: '#3b4a66', sapato: '#f6efdc' });
+  q.el.insertBefore(calvo.el, heli.el); // sobe por trás da escada e some dentro da cabine
   calvo.bD.vai(t0, 0.2, { a1: 160, a2: 15 }, 'sai');
   balao(palco, q, 'VAMBORA, CAMARADAS!', { x: 560, y: 520 }, { tam: 46, cauda: [-40, 80] }).estala(t0 + 0.1, 0.3).vai(t0 + 1.1, 0.15, { o: 0 }, 'linear');
-  const tSobe = t0 + 0.9;
-  calvo.vai(tSobe, 0.5, { x: 1080, y: 560 - 932 * 0.2, s: 0.2 }, 'sai').vai(tSobe + 0.5, 0.1, { o: 0 }, 'linear');
-  fC.estala(tSobe + 0.55, 0.25);
+  // anda até a escada
+  const tAnda = t0 + 0.5, tAgarra = t0 + 1.2, tTopo = t0 + 2.5;
+  calvo.vai(tAnda, tAgarra - tAnda, { x: EX }, 'suave');
+  calvo.onda('y', 8, 0.2, { de: tAnda, ate: tAgarra });
+  // agarra e sobe: os dois braços para cima, alternando degrau a degrau
+  calvo.bD.vai(tAgarra - 0.15, 0.15, { a1: 172, a2: 4 }, 'sai');
+  calvo.bE.vai(tAgarra - 0.15, 0.15, { a1: -172, a2: -4 }, 'sai');
+  calvo.bD.onda('a1', 10, 0.3, { de: tAgarra, ate: tTopo }); calvo.bE.onda('a1', 10, 0.3, { de: tAgarra, fase: Math.PI, ate: tTopo });
+  calvo.vai(tAgarra, tTopo - tAgarra, { y: 560 - 932 * CS }, 'linear');
+  calvo.onda('x', 6, 0.3, { de: tAgarra, ate: tTopo });
+  for (let k = 0; k < 7; k++) som.efeito('tique', tAgarra + k * 0.18, { tom: 0.6, vol: 0.4 });
+  calvo.vai(tTopo, 0.15, { o: 0 }, 'linear');
+  fC.estala(tTopo + 0.1, 0.25);
+  som.efeito('pop', tTopo + 0.1, { tom: 1.1, vol: 0.5 });
+  // recolhe a escada
+  escada.vai(tTopo + 0.2, 0.4, { sy: 0.05 }, 'entra');
   som.efeito('helice', t0, { dur: t1 - t0, vol: 0.7 });
-  const tVoa = tSobe + 0.8, tJanela = tVoa + 2.0;
-  heli.vai(tVoa, 0.6, { y: 380, s: 0.7 }, 'suave').vai(tVoa + 0.6, tJanela - tVoa - 0.6, { x: DX + 640, y: 430, r: 0 }, 'suave');
-  heli.vai(tVoa + 0.6, 0.5, { r: 6 }, 'suave');
+  const tVoa = tTopo + 0.5, tJanela = tVoa + 1.6;
+  heli.vai(tVoa, 0.5, { y: 300, s: 0.7 }, 'suave').vai(tVoa + 0.5, tJanela - tVoa - 0.5, { x: DX + 640, y: 430, r: 0 }, 'suave');
+  heli.vai(tVoa + 0.5, 0.5, { r: 6 }, 'suave');
   // o Thiago pula da janela para dentro
   const tPula = tJanela + 0.3;
   balao(palco, q, 'PULA, THIAGO!', { x: DX + 520, y: 160 }, { tam: 46, cauda: [60, 80] }).estala(tJanela, 0.3).vai(tPula + 0.6, 0.15, { o: 0 }, 'linear');
@@ -244,6 +320,7 @@ export function helicopteroCena({ palco, som }, t0, t1) {
   heli.vai(tPula + 0.7, t1 - tPula - 0.4, { x: DX + 2300, y: -150, r: -10, s: 0.5 }, 'entra');
   // câmera segue o helicóptero
   q.corta(t0 - 0.3, 860, 640, 1.3);
+  q.foca(tAgarra, tTopo - tAgarra, EX, 560, 1.45, 'suave');
   q.foca(tVoa, tJanela - tVoa, DX + 900, 470, 1.6, 'suave');
   q.foca(tPula + 0.7, 0.8, DX + 960, 440, 1.1, 'suave');
   return cena;
@@ -331,88 +408,182 @@ export function lataVelhaCena({ palco, som }, t0, t1) {
 }
 
 /* ===================================================================== */
+/** a pônei pegasus (Rainbow Dash, ref. preinfo/referencias-rd/): de perfil, voando para a
+ *  direita em pose de super-herói, cabeção, olho rosa grande, crina e rabo de arco-íris em
+ *  pontas, asa batendo. p.costas = onde vai quem monta. ~(-340..330) × (-250..110) */
 function pegaso(palco, camada, props) {
   const RB = ['#ee4144', '#f37033', '#fdf6af', '#62bc4d', '#1e98d3', '#672f89'];
+  const AZ = '#9edbf9', AZs = '#6fb8e0';
   const p = palco.grupo(camada, props, { ancora: [0, 0] });
-  palco.grupo(p, {}, { filtro: 'boil', conteudo: `<g stroke="${T}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    ${RB.map((cr, k) => `<path d="M-160,-30 C-260,${-80 + k * 14} -300,${20 + k * 12} -380,${-10 + k * 18}" fill="none" stroke="${cr}" stroke-width="16"/>`).join('')}
-    <path d="M-110,60 L-130,150 M-60,70 L-60,160 M90,60 L110,150 M140,50 L170,140" stroke="${T}" stroke-width="34"/>
-    <path d="M-110,60 L-130,150 M-60,70 L-60,160 M90,60 L110,150 M140,50 L170,140" stroke="#9edbf9" stroke-width="24"/>
-    <ellipse cx="0" cy="0" rx="180" ry="95" fill="#9edbf9"/>
-    <path d="M-80,10 c-10,-30 30,-40 40,-10 c20,-10 40,10 20,26 l-60,0 Z" fill="#fff" stroke-width="3"/><path d="M-60,30 l16,-22 l-6,14 l14,-4 l-16,26" fill="none" stroke="#ee4144" stroke-width="4"/>
-    <path d="M120,-40 C140,-120 170,-160 230,-170 C300,-170 330,-110 320,-60 C330,-30 300,0 250,-10 C200,0 150,10 120,-40 Z" fill="#9edbf9"/>
-    <ellipse cx="300" cy="-50" rx="40" ry="30" fill="#9edbf9"/>
-    <path d="M190,-160 L170,-230 L230,-180 Z" fill="#9edbf9"/>
-    ${RB.map((cr, k) => `<path d="M${150 + k * 8},-160 C${110 + k * 6},-120 ${100 + k * 4},-60 ${60 + k * 8},${-20 + k * 6}" fill="none" stroke="${cr}" stroke-width="16"/>`).join('')}
-    <ellipse cx="258" cy="-110" rx="34" ry="44" fill="#fff"/><ellipse cx="266" cy="-104" rx="22" ry="30" fill="#c2185b" stroke-width="3"/><ellipse cx="270" cy="-100" rx="11" ry="16" fill="${T}" stroke="none"/><circle cx="276" cy="-114" r="6" fill="#fff" stroke="none"/>
-    <path d="M300,-40 q14,10 26,-2" fill="none" stroke-width="4"/></g>` });
-  const asa = palco.grupo(p, { x: -10, y: -70 }, { filtro: 'boil', conteudo: `<path d="M0,0 C-40,-120 -150,-170 -210,-150 C-170,-120 -170,-90 -190,-70 C-150,-60 -140,-30 -160,-10 C-100,0 -40,10 0,0 Z" fill="#b9e8fb" stroke="${T}" stroke-width="5" stroke-linejoin="round"/>` });
-  asa.aplicaExtra = (e, t) => asa.set('transform', `translate(-10 -70) rotate(${(Math.sin(t * 16) * 22).toFixed(1)})`);
-  p.costas = palco.grupo(p, {}); // quem vai montado
+  const k5 = `stroke="${T}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+  // rabo: faixas em pontas, para trás
+  const rabo = RB.map((cr, k) => { const y = -40 + k * 12; return `<path d="M-120,${y - 6} C-190,${y - 30} -250,${y - 10} -330,${y - 40 + k * 4} L-300,${y - 4} L-360,${y + 14} C-260,${y + 30} -190,${y + 16} -120,${y + 16} Z" fill="${cr}" ${k5} stroke-width="3"/>`; }).join('');
+  const crina = RB.map((cr, k) => { const d = k * 12; return `<path d="M${205 - d * 0.3},${-196 + d} C${170 - d},${-212 + d} ${120 - d},${-200 + d} ${70 - d * 0.5},${-164 + d * 0.8} L${100 - d * 0.5},${-150 + d * 0.8} L${48 - d * 0.4},${-122 + d * 0.7} C${110 - d},${-130 + d} ${150 - d},${-140 + d} ${172 - d * 0.3},${-118 + d * 0.6} Z" fill="${cr}" ${k5} stroke-width="3"/>`; }).join('');
+  palco.grupo(p, {}, { filtro: 'boil', conteudo: `<g ${k5}>
+    ${rabo}
+    <!-- pernas de trás esticadas -->
+    <path d="M-100,20 L-250,46 M-80,44 L-236,86" stroke="${T}" stroke-width="40"/><path d="M-100,20 L-250,46 M-80,44 L-236,86" stroke="${AZ}" stroke-width="30"/>
+    <!-- corpo -->
+    <ellipse cx="0" cy="10" rx="150" ry="68" fill="${AZ}"/>
+    <path d="M-120,40 C-60,74 60,76 120,44" fill="none" stroke="${AZs}" stroke-width="5" opacity=".7"/>
+    <!-- marca: nuvem com raio de arco-íris -->
+    <path d="M-90,0 c-16,-22 14,-36 26,-18 c12,-16 40,-6 30,14 c16,4 10,26 -6,22 l-46,0 c-16,0 -18,-18 -4,-18 Z" fill="#fff" stroke-width="3"/>
+    <path d="M-66,22 l-10,22 l14,-6 l-8,22" fill="none" stroke="#ee4144" stroke-width="5"/><path d="M-58,22 l-10,22 l14,-6 l-8,22" fill="none" stroke="#f2c14e" stroke-width="4"/><path d="M-50,22 l-10,22 l14,-6 l-8,22" fill="none" stroke="#1e98d3" stroke-width="4"/>
+    <!-- pernas da frente esticadas para a frente (pose de super-herói) -->
+    <path d="M100,30 L250,10 M90,54 L240,50" stroke="${T}" stroke-width="40"/><path d="M100,30 L250,10 M90,54 L240,50" stroke="${AZ}" stroke-width="30"/>
+  </g>` });
+  const asa = palco.grupo(p, { x: 10, y: -40 }, { filtro: 'boil', conteudo: `<path d="M0,0 C-30,-60 -90,-120 -150,-140 C-130,-110 -126,-96 -142,-80 C-112,-76 -104,-60 -118,-44 C-80,-40 -56,-24 -60,-6 C-40,0 -16,4 0,0 Z" fill="#b9e8fb" ${k5}/>
+    <path d="M-60,-70 C-40,-50 -24,-30 -10,-10 M-90,-40 C-60,-30 -40,-16 -20,-4" fill="none" stroke="${AZs}" stroke-width="4"/>` });
+  asa.aplicaExtra = (e, t) => asa.set('transform', `translate(10 -40) rotate(${(Math.sin(t * 22) * 26).toFixed(1)})`);
+  p.costas = palco.grupo(p, {}); // quem vai montado (na frente da asa, atrás da cabeça)
+  // cabeça grande com focinho, olho rosa, sorriso e a crina
+  palco.grupo(p, {}, { filtro: 'boil', conteudo: `<g ${k5}>
+    <path d="M110,-30 C130,-60 150,-80 170,-90 L200,-20 C170,0 130,10 110,-30 Z" fill="${AZ}"/>
+    <path d="M168,-186 L150,-250 L206,-196 Z" fill="${AZ}"/><path d="M166,-200 L158,-232 L190,-202 Z" fill="#f6b3d6" stroke="none"/>
+    <circle cx="200" cy="-110" r="92" fill="${AZ}"/>
+    <path d="M250,-80 C300,-92 334,-66 326,-34 C318,-8 280,-4 248,-14 Z" fill="${AZ}"/>
+    <circle cx="300" cy="-60" r="4" fill="${T}" stroke="none"/>
+    <path d="M262,-22 C280,-12 304,-14 318,-30" fill="none" stroke-width="5"/><path d="M266,-20 C282,-8 300,-10 314,-26 C298,-22 282,-22 266,-20 Z" fill="#fff" stroke-width="3"/>
+    <ellipse cx="236" cy="-112" rx="34" ry="44" fill="#fff"/>
+    <ellipse cx="246" cy="-106" rx="23" ry="31" fill="#d1457b" stroke-width="3"/><ellipse cx="250" cy="-102" rx="12" ry="17" fill="${T}" stroke="none"/>
+    <circle cx="256" cy="-118" r="7" fill="#fff" stroke="none"/><circle cx="242" cy="-92" r="3.5" fill="#fff" stroke="none"/>
+    <path d="M200,-150 C220,-164 254,-164 272,-146 L284,-156 M266,-150 L280,-166" fill="none" stroke-width="5"/>
+    ${crina}
+    <path d="M196,-182 C230,-196 262,-180 270,-160 L246,-168 L250,-150 C232,-170 214,-170 196,-182 Z" fill="${RB[0]}" stroke-width="3"/>
+  </g>` });
   return p;
 }
 export function arcoIris({ palco, som }, t0, t1) {
   const r = sorteio(20);
   const cena = palco.cena();
   const q = quadro(palco, cena);
-  ceu(palco, q, 'ceuArco', ['#0f0b24', '#2b2350', '#5a3a6a']);
-  palco.grupo(q, {}, { conteudo: estrelas(r, 60) });
-  palco.grupo(q, {}, { filtro: 'boil', conteudo: `
-    <g ${c}><rect x="-300" y="220" width="1400" height="600" fill="#4a2618"/>
-      ${Array.from({ length: 7 }, (_, j) => Array.from({ length: 12 }, (_, i) => `<rect x="${-280 + i * 115 + (j % 2) * 56}" y="${240 + j * 80}" width="108" height="72" fill="#5e2f1b" stroke="#3a1a10" stroke-width="3"/>`).join('')).join('')}
-      <rect x="300" y="520" width="240" height="300" fill="#26120b"/><rect x="300" y="520" width="240" height="300" fill="#ffd27a" opacity=".25"/></g>
-    <path d="M-600,820 H${W + 600} V1500 H-600 Z" fill="#2b2b3a" ${c}/>` });
-  palco.grupo(q, {}, { conteudo: `<g filter="url(#arcoBrilho)"><text x="420" y="460" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="150" fill="none" stroke="#ff5fb8" stroke-width="10">BAR</text></g>
-    <defs><filter id="arcoBrilho" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` });
-  // os dois saem do bar
-  const lua = pessoa(palco, q, 'lua', 420, 1000, 0.33, { calca: '#2b2b33' });
-  const bubu = pessoa(palco, q, 'labubu', 420, 1000, 0.33, { calca: '#4a4f5c', sapato: '#f6efdc' });
-  lua.poe(t0, { o: 0 }).poe(t0 + 0.15, { o: 1 }).vai(t0 + 0.15, 0.6, { x: 760 }, 'sai');
-  bubu.poe(t0, { o: 0 }).poe(t0 + 0.4, { o: 1 }).vai(t0 + 0.4, 0.6, { x: 1040 }, 'sai');
-  som.efeito('porta', t0 + 0.15, { vol: 0.4 });
-  // Labubu assobia, dedos na boca
-  const tAss = t0 + 1.2;
-  bubu.bD.vai(tAss - 0.25, 0.25, { a1: 25, a2: 150 }, 'suave');
-  bubu.bE.vai(tAss - 0.25, 0.25, { a1: -25, a2: -150 }, 'suave');
-  som.efeito('assobio', tAss, { vol: 1 });
-  balao(palco, q, 'FIU-FIUUU! ♪', { x: 1240, y: 520 }, { tam: 50, cauda: [-80, 80] }).estala(tAss, 0.3).vai(tAss + 1.1, 0.15, { o: 0 }, 'linear');
-  bubu.bD.vai(tAss + 0.8, 0.25, { a1: 10, a2: 8 }, 'suave'); bubu.bE.vai(tAss + 0.8, 0.25, { a1: -10, a2: -8 }, 'suave');
-  // o arco-íris desce do céu e a pônei vem por ele
   const RB = ['#ee4144', '#f37033', '#fdf6af', '#62bc4d', '#1e98d3', '#672f89'];
-  const arco = palco.grupo(q, { u: 0 });
-  const cam = 'M2100,-200 C1600,100 1300,400 900,640';
-  arco.el.innerHTML = RB.map((cr, k) => `<path d="${cam}" transform="translate(${k * 0} ${k * 16 - 40})" fill="none" stroke="${cr}" stroke-width="18" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`).join('');
-  const faixas = [...arco.el.children];
-  arco.aplicaExtra = (e) => faixas.forEach((f) => f.setAttribute('stroke-dashoffset', (1 - (e.u ?? 0)).toFixed(3)));
-  const tArco = t0 + 2.0, tChega = tArco + 0.9;
-  arco.vai(tArco, 0.9, { u: 1 }, 'sai');
-  som.efeito('subida', tArco, { dur: 0.9, vol: 0.6 });
-  som.efeito('sino', tChega, { vol: 0.6 });
-  const pony = pegaso(palco, q, { x: 2200, y: -260, s: 0.5, r: 20 });
-  pony.vai(tArco + 0.1, tChega - tArco, { x: 900, y: 660, s: 0.9, r: 0 }, 'sai');
-  pony.onda('y', 10, 0.5, { de: tChega });
-  // montam: os dois somem do chão e aparecem nas costas dela
-  const tMonta = tChega + 0.6;
-  const mL = palco.personagem('lua', pony.costas, { x: -80, y: -180, s: 0.28, o: 0 }, opP);
-  const mB = palco.personagem('labubu', pony.costas, { x: 60, y: -190, s: 0.28, o: 0 }, opP);
+  const k5 = `stroke="${T}" stroke-width="5" stroke-linejoin="round"`;
+  /* a frente do bar de Prehevil (inspirada na rua do PRHVL Bop, ref. preinfo/referencias-fh/fora-*):
+     prédio de reboco cinza com duas janelas, o saxofone em neon com "BAR", cartazes de jazz,
+     duas latas de lixo, a escada de pedra descendo para o porão com balaústre, o poste antigo,
+     calçada de pedra portuguesa, névoa. */
+  const pedrinhas = (y0, y1, cor, cor2) => { let s2 = ''; for (let y = y0; y < y1; y += 34) for (let x = -320 + ((y / 34) % 2) * 22; x < W + 320; x += 46 + r() * 8) s2 += `<path d="M${x.toFixed(0)},${y} q20,-8 40,0 q4,14 -2,26 q-18,6 -36,0 q-6,-12 -2,-26 Z" fill="${r() < 0.5 ? cor : cor2}" stroke="#4a4752" stroke-width="2"/>`; return s2; };
+  const cartaz = (x, y, cor) => `<g ${k5} stroke-width="4"><rect x="${x}" y="${y}" width="110" height="150" fill="${cor}"/>
+    <path d="M${x + 40},${y + 110} c-10,-30 0,-60 20,-70 c-4,-14 10,-24 20,-14 c8,10 0,24 -10,20 c10,20 6,50 -4,64 Z" fill="#3b2f6a" stroke="none"/>
+    <path d="M${x + 72},${y + 60} c10,16 6,34 -6,40" fill="none" stroke="#f2c14e" stroke-width="5"/>
+    <text x="${x + 55}" y="${y + 140}" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="28" fill="#3b2f6a" stroke="none">JAZZ</text></g>`;
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: `
+    <rect x="-400" y="-400" width="${W + 800}" height="1900" fill="#1a1824"/>
+    <!-- prédio de reboco cinza -->
+    <g ${k5}><rect x="-300" y="40" width="${W + 600}" height="620" fill="#8d8a92"/>
+      ${[[340, 120], [1180, 120]].map(([x, y]) => `<rect x="${x}" y="${y}" width="150" height="170" fill="#2a2638"/><rect x="${x}" y="${y}" width="150" height="170" fill="#ffd27a" opacity=".3"/><path d="M${x + 75},${y} V${y + 170} M${x},${y + 85} H${x + 150}" stroke-width="6"/><rect x="${x - 14}" y="${y + 166}" width="178" height="16" fill="#a9a6ae"/>`).join('')}
+      <path d="M-300,600 H${W + 300} V660 H-300 Z" fill="#d6cfc0"/></g>
+    <g opacity=".25">${Array.from({ length: 14 }, () => `<ellipse cx="${(r() * W).toFixed(0)}" cy="${(80 + r() * 480).toFixed(0)}" rx="${(40 + r() * 90).toFixed(0)}" ry="${(16 + r() * 30).toFixed(0)}" fill="#5e5a66"/>`).join('')}</g>
+    <!-- muro de tijolo à esquerda, caixa de papelão e cesto -->
+    <g ${k5}><rect x="-300" y="40" width="260" height="620" fill="#6a5a55"/>${Array.from({ length: 13 }, (_, j) => Array.from({ length: 4 }, (_, i) => `<rect x="${-300 + i * 66 + (j % 2) * 33}" y="${50 + j * 46}" width="60" height="40" fill="#5a4a46" stroke="#3a3034" stroke-width="2"/>`).join('')).join('')}</g>
+    ${cartaz(1300, 380, '#d9b8ee')}${cartaz(1440, 380, '#e9b8d8')}
+    <g ${k5} stroke-width="3"><rect x="1220" y="400" width="64" height="86" fill="#3b5a9a"/><rect x="1222" y="500" width="60" height="70" fill="#f2c14e"/><rect x="1566" y="420" width="44" height="60" fill="#efe9dc" transform="rotate(8 1588 450)"/></g>
+    <!-- calçada e rua -->
+    <rect x="-400" y="660" width="${W + 800}" height="460" fill="#6e6a74"/>
+    <g opacity=".9">${pedrinhas(670, 1100, '#7a7680', '#6a6670')}</g>
+    <path d="M-400,1090 H${W + 400}" stroke="${T}" stroke-width="6"/><rect x="-400" y="1094" width="${W + 800}" height="400" fill="#4a4652"/>
+    <!-- caixa e cesto -->
+    <g ${k5}><path d="M30,560 L190,540 L230,650 L60,676 Z" fill="#b89a72"/><path d="M30,560 L80,520 L230,500 L190,540 Z" fill="#cdb08a"/><path d="M110,550 L150,664" stroke-width="3"/>
+      <path d="M250,610 L340,610 L330,676 L260,676 Z" fill="#a8865a"/>${[626, 642, 658].map((y) => `<path d="M254,${y} H336" stroke-width="2"/>`).join('')}</g>
+    <!-- buraco da escada que desce para o bar (o porão) -->
+    <g ${k5}><path d="M500,700 L940,700 L940,900 L500,900 Z" fill="#141018"/>
+      ${Array.from({ length: 5 }, (_, k) => `<path d="M${540 + k * 70},${720 + k * 34} H${940} V${754 + k * 34}" fill="#5e5a66" stroke-width="3" opacity="${(0.9 - k * 0.15).toFixed(2)}"/>`).join('')}
+      <rect x="500" y="690" width="440" height="20" fill="#d6cfc0"/>
+      <path d="M520,720 L700,720 L700,900 L520,900 Z" fill="#3a3240" opacity=".8"/>
+      ${[0, 1, 2, 3].map((k) => `<rect x="${528 + k * 40}" y="${730 + k * 6}" width="34" height="${168 - k * 6}" fill="#7a5a4a" stroke-width="2"/>`).join('')}</g>
+    <!-- latas de lixo -->
+    <g ${k5}>${[1000, 1130].map((x) => `<path d="M${x},560 L${x + 110},560 L${x + 100},700 L${x + 10},700 Z" fill="#7d7a84"/>${[0, 1, 2, 3].map((i) => `<path d="M${x + 20 + i * 24},572 V690" stroke-width="3"/>`).join('')}`).join('')}
+      <ellipse cx="1055" cy="556" rx="62" ry="16" fill="#9a97a0"/></g>
+    <!-- papéis no chão -->
+    ${[[420, 990], [1500, 1040], [860, 1060], [1700, 930]].map(([x, y]) => `<rect x="${x}" y="${y}" width="40" height="28" fill="#efe9dc" stroke="${T}" stroke-width="3" transform="rotate(${(r() * 40 - 20).toFixed(0)} ${x} ${y})"/>`).join('')}
+  ` });
+  // tampa da lata de trás (voa quando a pônei passa)
+  const tampa = palco.grupo(q, { x: 1185, y: 556 }, { filtro: 'boil', conteudo: `<ellipse rx="62" ry="16" fill="#9a97a0" stroke="${T}" stroke-width="5"/><rect x="-14" y="-28" width="28" height="14" rx="6" fill="#7d7a84" stroke="${T}" stroke-width="4"/>` });
+  // o neon: saxofone + BAR
+  palco.grupo(q, {}, { conteudo: `<g filter="url(#arcoBrilho)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M560,180 C600,160 640,170 640,210 L640,380 C640,440 580,470 540,440 C510,416 520,380 552,374" stroke="#f2c14e" stroke-width="10"/>
+      <path d="M552,374 l-24,-6 M640,240 h14 M640,280 h14 M640,320 h14" stroke="#f2c14e" stroke-width="7"/>
+      <text x="830" y="350" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="170" stroke="#9fa8ff" stroke-width="10">BAR</text></g>
+    <defs><filter id="arcoBrilho" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` })
+    .aplicaExtra = function (e, t) { this.set('opacity', Math.sin(t * 13) > 0.96 ? 0.5 : 1); };
+  // os dois sobem a escada do porão (recortados pelo buraco até saírem)
+  const sobe = palco.grupo(q, {});
+  sobe.el.innerHTML = `<clipPath id="arcoSobe"><path d="M-400,-400 H${W + 400} V880 H-400 Z"/></clipPath>`;
+  const sobeD = palco.grupo(sobe, {});
+  const tSol = t0 + 1.2; // a partir daqui, já na calçada, sem recorte
+  sobeD.aplicaExtra = (e, t) => sobeD.el.setAttribute('clip-path', t < tSol ? 'url(#arcoSobe)' : 'none');
+  const S = 0.33;
+  const lua = pessoa(palco, sobeD, 'lua', 700, 1180, S, { calca: '#2b2b33' });
+  const bubu = pessoa(palco, sobeD, 'labubu', 700, 1180, S, { calca: '#4a4f5c', sapato: '#f6efdc' });
+  // balaústre de pedra na frente do buraco
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${k5}>
+    <rect x="490" y="860" width="460" height="22" fill="#d6cfc0"/>
+    ${Array.from({ length: 9 }, (_, k) => `<path d="M${528 + k * 44},882 c-10,10 -10,24 0,30 c-12,8 -12,26 0,32 h16 c12,-6 12,-24 0,-32 c10,-6 10,-20 0,-30 Z" fill="#cfc8b8" stroke-width="3"/>`).join('')}
+    <rect x="490" y="944" width="460" height="20" fill="#d6cfc0"/>
+    ${[470, 930].map((x) => `<rect x="${x}" y="820" width="60" height="150" fill="#d6cfc0"/><path d="M${x + 6},820 h48 l-8,-20 h-32 Z" fill="#cfc8b8"/><circle cx="${x + 30}" cy="788" r="18" fill="#cfc8b8"/>`).join('')}</g>` });
+  lua.vai(t0, 0.55, { x: 860, y: 930 - 932 * S }, 'sai').vai(t0 + 0.55, 0.45, { x: 1060, y: 990 - 932 * S }, 'suave');
+  bubu.vai(t0 + 0.3, 0.55, { x: 860, y: 930 - 932 * S }, 'sai').vai(t0 + 0.85, 0.4, { x: 1240, y: 1000 - 932 * S }, 'suave');
+  lua.onda('y', 8, 0.18, { de: t0, ate: t0 + 1 }); bubu.onda('y', 8, 0.18, { de: t0 + 0.3, ate: t0 + 1.25, fase: 1 });
+  // a Lua assobia: dedos na boca
+  const tAss = t0 + 1.15;
+  // dois dedos na boca: um braço só para o assobio (antebraço subindo do peito até a boca)
+  const assobia = palco.grupo(lua, { o: 0 }, { filtro: 'boil', conteudo: `<path d="M470,640 L420,720 L330,480" fill="none" stroke="${T}" stroke-width="59" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M470,640 L420,720 L330,480" fill="none" stroke="${ROUPA.lua}" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(330 480) rotate(-20) scale(.9)">${maoSVG('paz', PELE.lua)}</g>` });
+  assobia.poe(tAss - 0.1, { o: 1 }).poe(tAss + 0.75, { o: 0 });
+  lua.bD.poe(tAss - 0.1, { o: 0 }).poe(tAss + 0.75, { o: 1 });
+  som.efeito('assobio', tAss, { vol: 1 });
+  balao(palco, q, 'FIU-FIUUU! ♪', { x: 1160, y: 560 }, { tam: 52, cauda: [-80, 80] }).estala(tAss, 0.25).vai(tAss + 0.75, 0.12, { o: 0 }, 'linear');
+  // ela vem da esquerda, rasante, pega os dois e segue para a direita
+  const tVem = t0 + 2.05, tPega = tVem + 0.45, tSai = tPega + 0.55;
+  const ida = `M-700,420 C-200,520 500,760 1150,760`, volta = `M1150,760 C1600,760 2100,560 2700,300`;
+  const rastro = palco.grupo(q, { u: 0, w: 0 });
+  rastro.el.innerHTML = RB.map((cr, k) => `<path d="${ida} ${volta.replace('M1150,760', '')}" transform="translate(0 ${k * 15 - 40})" fill="none" stroke="${cr}" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`).join('');
+  const fx = [...rastro.el.children];
+  rastro.aplicaExtra = (e) => fx.forEach((f) => f.setAttribute('stroke-dashoffset', (1 - (e.u ?? 0)).toFixed(3)));
+  rastro.vai(tVem, tPega - tVem, { u: 0.5 }, 'linear').vai(tPega, tSai - tPega, { u: 1 }, 'linear');
+  rastro.vai(tSai + 0.6, t1 - tSai - 0.4, { o: 0 }, 'linear');
+  const pony = pegaso(palco, q, { x: -700, y: 420 - 40, s: 0.95, r: 12 });
+  pony.vai(tVem, tPega - tVem, { x: 1150, y: 720, r: 0 }, 'linear').vai(tPega, tSai - tPega, { x: 2700, y: 260, r: -18 }, 'entra');
+  pony.onda('y', 10, 0.25);
+  som.efeito('chicote', tVem, { vol: 0.6, dur: 0.6, tom: 0.7 });
+  som.efeito('subida', tPega, { dur: 0.6, vol: 0.6 });
+  // linhas de vento
+  const vento = palco.grupo(cena, { o: 0 }, { conteudo: Array.from({ length: 14 }, (_, k) => `<path d="M${(r() * W).toFixed(0)},${(80 + k * 70).toFixed(0)} h${(260 + r() * 400).toFixed(0)}" stroke="#fff" stroke-width="${(3 + r() * 5).toFixed(1)}" stroke-linecap="round" opacity=".55"/>`).join('') });
+  vento.poe(tVem + 0.1, { o: 1, x: -400 }).vai(tVem + 0.1, tSai - tVem, { x: 500 }, 'linear').vai(tSai, 0.2, { o: 0 }, 'linear');
+  // pega: os dois somem da calçada e aparecem nas costas dela
+  const mB = palco.personagem('labubu', pony.costas, { x: -120, y: -128, s: 0.27, o: 0 }, opP);
+  const mL = palco.personagem('lua', pony.costas, { x: -20, y: -136, s: 0.27, o: 0 }, opP);
   [[lua, mL], [bubu, mB]].forEach(([a, m], k) => {
-    a.vai(tMonta + k * 0.15, 0.3, { y: a.base.y - 180, x: 900 + (k ? 30 : -40), s: 0.25 }, 'sai').poe(tMonta + k * 0.15 + 0.3, { o: 0 });
-    m.poe(tMonta + k * 0.15 + 0.3, { o: 1 });
-    som.efeito('pop', tMonta + k * 0.15 + 0.3, { tom: 1.3 + k * 0.2, vol: 0.5 });
+    const tk = tPega - 0.06 + k * 0.08;
+    a.poe(tk, { o: 0 }); m.poe(tk, { o: 1 });
+    som.efeito('pop', tk, { tom: 1.3 + k * 0.2, vol: 0.5 });
   });
-  // vão embora deixando um rastro de arco-íris
-  const tVai = tMonta + 0.8;
-  const rastro = palco.grupo(q, { u: 0 });
-  const cam2 = 'M900,640 C1200,500 1600,200 2300,-200';
-  rastro.el.innerHTML = RB.map((cr, k) => `<path d="${cam2}" transform="translate(0 ${k * 16 - 40})" fill="none" stroke="${cr}" stroke-width="18" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`).join('');
-  const f2 = [...rastro.el.children];
-  rastro.aplicaExtra = (e) => f2.forEach((f) => f.setAttribute('stroke-dashoffset', (1 - (e.u ?? 0)).toFixed(3)));
-  q.el.insertBefore(rastro.el, pony.el);
-  rastro.vai(tVai, t1 - tVai, { u: 1 }, 'entra');
-  pony.vai(tVai, t1 - tVai + 0.1, { x: 2300, y: -220, s: 0.5, r: -20 }, 'entra');
-  arco.vai(tVai, 0.5, { o: 0 }, 'linear');
-  som.efeito('chicote', tVai, { vol: 0.5, dur: 0.5, tom: 0.8 });
-  q.corta(t0 - 0.3, 960, 560, 1);
+  palco.forma(q, `<g fill="none" stroke="#fff" stroke-width="10">${[0, 1, 2].map((k) => `<circle r="${60 + k * 50}" opacity="${0.8 - k * 0.2}"/>`).join('')}</g>`, { x: 1150, y: 860, o: 0 })
+    .poe(tPega, { o: 1, s: 0.3 }).vai(tPega, 0.4, { s: 1.6, o: 0 }, 'sai');
+  // o vento leva a tampa da lata e os papéis
+  tampa.vai(tPega + 0.05, 0.9, { x: 1700, y: -200, r: 540 }, 'sai');
+  som.efeito('impacto', tPega + 0.05, { vol: 0.35 });
+  // brilhinhos que ficam no rastro
+  for (let k = 0; k < 7; k++) {
+    const x = 200 + k * 320, y = k < 3 ? 520 + k * 90 : 760 - (k - 3) * 120;
+    palco.forma(q, `<path d="M0,-26 L7,-7 L26,0 L7,7 L0,26 L-7,7 L-26,0 L-7,-7 Z" fill="#fff6c2"/>`, { x, y, o: 0 })
+      .estala(tVem + k * 0.12, 0.25).vai(tSai + 0.6, 0.5, { o: 0 }, 'linear');
+  }
+  // névoa de Prehevil por cima de tudo
+  const nevoa = palco.grupo(q, {}, { conteudo: [0, 1, 2, 3, 4].map((k) => `<ellipse cx="${k * 480}" cy="${640 + (k % 2) * 220}" rx="520" ry="110" fill="#d8d4e0" opacity=".1"/>`).join('') });
+  nevoa.aplicaExtra = (e, t) => nevoa.set('transform', `translate(${(Math.sin(t * 0.4) * 90).toFixed(1)} 0)`);
+  palco.grupo(q, {}, { conteudo: `<defs><radialGradient id="arcoVinh" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><rect x="-400" y="-400" width="${W + 800}" height="1900" fill="url(#arcoVinh)"/>` });
+  // o poste antigo, com luz quente
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${k5}><rect x="1720" y="300" width="30" height="760" fill="#3a3a44"/><rect x="1696" y="940" width="78" height="140" rx="8" fill="#4a4a54"/>
+    <circle cx="1735" cy="990" r="20" fill="#d6cfc0" stroke-width="3"/><path d="M1700,300 L1770,300 L1790,200 L1680,200 Z" fill="#ffe7a8"/><path d="M1670,200 H1800 L1735,160 Z" fill="#3a3a44"/></g>
+    <path d="M1690,260 L1780,260 L1960,1100 L1500,1100 Z" fill="#ffd27a" opacity=".12" style="mix-blend-mode:screen"/>` });
+  // câmera: aberta na saída, chega neles, abre de novo para a passagem
+  q.corta(t0 - 0.3, 900, 700, 1.25);
+  q.foca(t0 + 0.6, 0.6, 1080, 760, 1.5, 'suave');
+  q.foca(tVem - 0.25, 0.3, 960, 640, 1.05, 'forte');
+  q.foca(tPega, tSai - tPega + 0.6, 1100, 600, 1, 'suave');
   return cena;
 }
 

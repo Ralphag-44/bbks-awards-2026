@@ -394,17 +394,17 @@ export function convidadosBar(palco, cena, onde, pos = {}) {
   }
   // bustos do tamanho da Lua e do Labubu, sentados nas pontas da mesa
   const marina = npc(palco, cena, 'marina', { x: 318, y: 478, s: 0.82, ...pos.marina });
-  corpo(palco, marina, 'marina', { pose: 'sentado', roupa: NPC.marina.roupa, larg: [28, 572], cintura: [212, 388], saia: '#b5838d', sapato: '#3a2a2a', cinto: false });
+  corpo(palco, marina, 'marina', { pose: 'sentado', roupa: NPC.marina.roupa, larg: [118, 482], cintura: [214, 386], saia: '#b5838d', sapato: '#3a2a2a', cinto: false });
   // Marina: a taça apoiada na mesa (que fica à direita dela), o outro braço no colo
-  const bm = braco(palco, marina, { ombro: [450, 560], a1: 15, a2: 100, pose: 'punho', manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7, objeto: OBJ.taca('#7a1a2a') });
+  const bm = braco(palco, marina, { ombro: [446, 596], a1: 15, a2: 100, pose: 'punho', manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7, objeto: OBJ.taca('#7a1a2a') });
   bm.onda('a2', 4, 2.3, { fase: 1 });
-  braco(palco, marina, { ombro: [150, 560], a1: -6, a2: 40, pose: 'aberta', esq: true, manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7 });
+  braco(palco, marina, { ombro: [154, 596], a1: -6, a2: 40, pose: 'aberta', esq: true, manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7 });
   const cahara = npc(palco, cena, 'cahara', { x: 1602, y: 478, s: 0.82, ...pos.cahara });
-  corpo(palco, cahara, 'cahara', { pose: 'sentado', roupa: '#9c6439', larg: [70, 530], cintura: [204, 396], calca: '#3a3330', sapato: '#2b2627' });
+  corpo(palco, cahara, 'cahara', { pose: 'sentado', roupa: '#9c6439', larg: [162, 438], cintura: [206, 394], calca: '#3a3330', sapato: '#2b2627' });
   const caneca = `<g transform="translate(0 -46)" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"><path d="M34,-30 C64,-30 64,20 34,20" fill="none" stroke-width="10"/><rect x="-34" y="-54" width="68" height="90" rx="6" fill="#a8641c"/><path d="M-36,-56 C-30,-74 30,-74 36,-56 Z" fill="#f6efdc"/><path d="M-20,-40 V20" stroke="#d9963a" stroke-width="6"/></g>`;
   // Cahara: a caneca na mesa (à esquerda dele), o outro braço apoiado na perna
-  const bc = braco(palco, cahara, { ombro: [150, 560], a1: -15, a2: -100, pose: 'punho', esq: true, larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva, objeto: caneca });
+  const bc = braco(palco, cahara, { ombro: [146, 596], a1: -15, a2: -100, pose: 'punho', esq: true, larg: 54, manga: NPC.cahara.pele, pele: NPC.cahara.luva, objeto: caneca });
   bc.onda('a2', 4, 1.9, { fase: 2.4 });
-  braco(palco, cahara, { ombro: [450, 560], a1: 6, a2: -40, pose: 'punho', larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva });
+  braco(palco, cahara, { ombro: [454, 596], a1: 6, a2: -40, pose: 'punho', larg: 54, manga: NPC.cahara.pele, pele: NPC.cahara.luva });
   return { marina, cahara, bracos: { marina: bm, cahara: bc } };
 }

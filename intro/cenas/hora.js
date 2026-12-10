@@ -95,8 +95,8 @@ export default function roteiro(ctx) {
   linha.marca(C(34), '19:58!');
 
   /* ---------- C35–C51: cada um vai do seu jeito ---------- */
-  const VIAGENS = [['Theo: avião', aeroporto, 2], ['Pedro: jatinho', jatinho, 3], ['Calvo e Thiago: helicóptero', helicopteroCena, 3],
-    ['Wendel e Neto: lata-velha', lataVelhaCena, 3], ['Lua e Labubu: arco-íris', arcoIris, 3], ['Canto e Artur: moto', moto, 2]];
+  const VIAGENS = [['Theo: avião', aeroporto, 3], ['Pedro: jatinho', jatinho, 3], ['Calvo e Thiago: helicóptero', helicopteroCena, 3],
+    ['Wendel e Neto: lata-velha', lataVelhaCena, 3], ['Lua e Labubu: arco-íris', arcoIris, 2], ['Canto e Artur: moto', moto, 2]];
   let cv = 35;
   const vs = VIAGENS.map(([nome, f, n]) => { const t0 = C(cv), t1 = C(cv + n); cv += n; linha.marca(t0, nome); return { cena: f(ctx, t0, t1), t0, t1 }; });
   const meio = tr.flash(C(35) - 0.05, { som: 'impacto' });

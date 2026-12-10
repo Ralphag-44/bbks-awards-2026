@@ -142,9 +142,9 @@ export function marinaBusto() {
     <path d="M152,250 C118,330 150,380 118,440 C92,500 140,546 108,606 C92,660 150,700 196,668 L404,668 C450,700 508,660 492,606 C460,546 508,500 482,440 C450,380 482,330 448,250 C426,150 370,118 300,118 C230,118 174,150 152,250 Z" fill="${H}" ${c}/>
     ${cachos(-1)}${cachos(1)}
     <!-- blusa branca de ombros bufantes -->
-    <path d="M28,700 C28,612 70,560 170,540 C210,532 240,528 262,522 L338,522 C360,528 390,532 430,540 C530,560 572,612 572,700 Z" fill="${B}" ${c}/>
-    <path d="M118,566 C88,604 78,650 82,700 M482,566 C512,604 522,650 518,700" ${fio(Bs, 4, 0.9)}/>
-    <path d="M150,600 Q300,644 450,600" ${fio(Bs, 4, 0.9)}/>
+    <path d="M118,700 C110,628 128,582 186,558 C220,544 244,532 262,522 L338,522 C356,532 380,544 414,558 C472,582 490,628 482,700 Z" fill="${B}" ${c}/>
+    <path d="M168,572 C146,606 140,650 142,700 M432,572 C454,606 460,650 458,700" ${fio(Bs, 4, 0.9)}/>
+    <path d="M186,604 Q300,640 414,604" ${fio(Bs, 4, 0.9)}/>
     <path d="M300,600 V700" ${fio(Bs, 3, 0.7)}/>
     ${[618, 656, 694].map((y) => `<circle cx="300" cy="${y}" r="6" fill="#fff" ${c} stroke-width="3"/>`).join('')}
     <!-- pescoço e gola alta franzida -->
@@ -185,9 +185,8 @@ export function caharaBusto() {
     <!-- cabelo de trás, aparecendo dos lados do pescoço -->
     <path d="M200,300 C184,200 232,150 300,150 C368,150 416,200 400,300 L418,430 C420,458 404,476 388,480 L212,480 C196,476 180,458 182,430 Z" fill="${Hs}" ${c}/>
     <!-- trapézio, ombros e deltoides de fora -->
-    <path d="M70,700 C70,636 92,592 140,570 C190,552 228,540 262,524 L338,524 C372,540 410,552 460,570 C508,592 530,636 530,700 Z" fill="${P}" ${c}/>
-    <path d="M140,570 C112,604 100,650 100,700 M460,570 C488,604 500,650 500,700" ${fio(Ps, 5, 0.9)}/>
-    <path d="M112,600 C130,584 154,580 172,590 M488,600 C470,584 446,580 428,590" ${fio(Ps, 4, 0.7)}/>
+    <path d="M108,700 C108,640 124,598 164,576 C202,558 234,542 262,524 L338,524 C366,542 398,558 436,576 C476,598 492,640 492,700 Z" fill="${P}" ${c}/>
+    <path d="M164,576 C140,606 132,650 132,700 M436,576 C460,606 468,650 468,700" ${fio(Ps, 5, 0.9)}/>
     <!-- couraça de couro sem manga, com costura -->
     <path d="M160,700 C156,640 160,600 176,570 C206,558 238,552 260,548 L300,604 L340,548 C362,552 394,558 424,570 C440,600 444,640 440,700 Z" fill="${L}" ${c}/>
     <path d="M178,700 C174,646 178,608 192,584 M422,700 C426,646 422,608 408,584" fill="none" stroke="${Ls}" stroke-width="4" stroke-dasharray="10 8"/>
@@ -221,7 +220,59 @@ export function caharaBusto() {
   </g>`;
 }
 
+/* Taylor (referências em preinfo/referencias-taylor/, fotos da Eras Tour):
+   loira de ondas soltas na altura dos ombros, franja reta cobrindo a testa,
+   olhos azuis com delineado gatinho, batom vermelho, body de paetê
+   (era Lover: degradê rosa → azul, cheio de brilhinhos) e gargantilha brilhante. */
+export function taylorBusto() {
+  const P = '#f7dfd0', Ps = '#e2b9a4', H = '#ecc97f', Hs = '#c79c52', Hl = '#f8e4ae';
+  const onda = (l) => [400, 460, 520, 580].map((y, k) => `<path d="M${300 + l * (140 + (k % 2) * 18)},${y} c${l * 24},10 ${l * 18},34 ${l * -2},44" ${fio(Hs, 4, 0.9)}/>`).join('');
+  const brilhos = Array.from({ length: 34 }, (_, k) => {
+    const x = 150 + ((k * 97) % 300), y = 560 + ((k * 53) % 140);
+    return `<circle cx="${x}" cy="${y}" r="${3 + (k % 3) * 2}" fill="${['#fff', '#fdf0a6', '#bfe6ff', '#ffd1ec'][k % 4]}" opacity=".9"/>`;
+  }).join('');
+  const estrela = (x, y, r) => `<path d="M${x},${y - r} L${x + r * 0.28},${y - r * 0.28} L${x + r},${y} L${x + r * 0.28},${y + r * 0.28} L${x},${y + r} L${x - r * 0.28},${y + r * 0.28} L${x - r},${y} L${x - r * 0.28},${y - r * 0.28} Z" fill="#fff" opacity=".95"/>`;
+  // olho com delineado gatinho e íris azul
+  const olhoT = (x, l) => `<g transform="translate(${x} 342) scale(1.55)">
+    <path d="M-18,4 Q0,-11 18,4 Q0,15 -18,4 Z" fill="#fbf8f4" ${c} stroke-width="3"/>
+    <circle cx="0" cy="3" r="8.5" fill="#5aa0d6"/><circle cx="0" cy="3" r="3.6" fill="${T}"/><circle cx="2.5" cy="0" r="2" fill="#fff"/>
+    <path d="M${-19 * l},3 Q0,-13 ${19 * l},1 L${27 * l},-7" fill="none" stroke="${T}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${[-10, -2, 6].map((dx) => `<path d="M${dx * l},-8 l${-2 * l},-6" stroke="${T}" stroke-width="2.5"/>`).join('')}</g>`;
+  return `<g>
+    <!-- cabelo de trás: ondas soltas até o ombro -->
+    <path d="M160,250 C130,330 160,380 136,440 C116,500 150,560 132,610 C170,640 230,628 250,600 L350,600 C370,628 430,640 468,610 C450,560 484,500 464,440 C440,380 470,330 440,250 C420,150 370,120 300,120 C230,120 180,150 160,250 Z" fill="${H}" ${c}/>
+    ${onda(-1)}${onda(1)}
+    <!-- body de paetê, decote em V, ombros finos -->
+    <defs><linearGradient id="tayPaete" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b3d6"/><stop offset=".55" stop-color="#c7b6f0"/><stop offset="1" stop-color="#8fc8f2"/></linearGradient></defs>
+    <path d="M124,700 C118,630 140,586 196,566 C230,554 250,546 262,540 L300,620 L338,540 C350,546 370,554 404,566 C460,586 482,630 476,700 Z" fill="url(#tayPaete)" ${c}/>
+    ${brilhos}${estrela(190, 640, 14)}${estrela(410, 610, 12)}${estrela(330, 680, 10)}
+    <!-- pescoço, colo e gargantilha brilhante -->
+    <path d="M268,420 L264,540 L300,620 L336,540 L332,420 Z" fill="${P}" ${c}/>
+    <path d="M272,452 Q300,466 328,452" ${fio(Ps, 4, 0.8)}/>
+    <path d="M266,500 Q300,516 334,500" fill="none" stroke="#e9f3ff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M266,500 Q300,516 334,500" fill="none" stroke="${T}" stroke-width="2" stroke-dasharray="3 6"/>
+    <!-- rosto -->
+    <path d="M204,316 C202,416 250,474 300,478 C350,474 398,416 396,316 C394,230 356,192 300,192 C244,192 206,230 204,316 Z" fill="${P}" ${c}/>
+    <path d="M220,380 Q232,428 264,454 M380,380 Q368,428 336,454" ${fio(Ps, 5, 0.7)}/>
+    <ellipse cx="238" cy="394" rx="22" ry="11" fill="#f2a0a8" opacity=".45"/><ellipse cx="362" cy="394" rx="22" ry="11" fill="#f2a0a8" opacity=".45"/>
+    ${olhoT(254, -1)}${olhoT(346, 1)}
+    <path d="M300,362 Q292,390 302,400" ${fio('#c48f7c', 3.5, 0.85)}/>
+    <!-- batom vermelho, sorrisinho -->
+    <path d="M276,428 Q290,420 300,426 Q310,420 324,428 Q312,446 300,446 Q288,446 276,428 Z" fill="#c8102e" ${c} stroke-width="3"/>
+    <path d="M278,429 Q300,436 322,429" fill="none" stroke="#7a0a1c" stroke-width="2.5"/>
+    <!-- franja reta cobrindo a testa e o topo -->
+    <path d="M190,318 C176,210 228,148 300,148 C372,148 424,210 410,318 C400,300 392,292 384,296 C376,276 362,282 352,290 C344,270 326,276 316,286 C306,268 290,270 282,286 C270,272 252,276 246,292 C234,282 220,286 214,300 C206,296 198,304 190,318 Z" fill="${H}" ${c}/>
+    <path d="M232,190 C224,222 232,256 226,290 M268,170 C260,206 272,244 266,284 M304,160 C298,200 310,240 304,282 M340,170 C348,206 336,244 344,286 M374,192 C382,222 374,256 380,292" ${fio(Hs, 3.5, 0.75)}/>
+    <path d="M244,174 C268,160 300,158 330,166" ${fio(Hl, 7, 0.8)}/>
+    <!-- mechas da frente, onduladas -->
+    <path d="M198,300 C172,350 196,400 170,452 C150,500 168,546 200,540 C214,500 200,462 214,420 C224,384 212,342 216,302 Z M402,300 C428,350 404,400 430,452 C450,500 432,546 400,540 C386,500 400,462 386,420 C376,384 388,342 384,302 Z" fill="${H}" ${c}/>
+    <path d="M188,360 C180,410 190,460 180,510 M412,360 C420,410 410,460 420,510" ${fio(Hs, 3.5, 0.8)}/>
+    <path d="M196,330 C190,360 196,390 190,420" ${fio(Hl, 5, 0.7)}/>
+  </g>`;
+}
+
 export const NPC = {
+  taylor: { svg: taylorBusto, pele: '#f7dfd0', roupa: '#d9b8ee', ancora: [300, 350] },
   marina: { svg: marinaBusto, pele: '#efe4dc', roupa: '#f4f2ec', ancora: [300, 350] },
   daan: { svg: daanSVG, pele: '#e7ded8', roupa: '#efebe5' },
   cahara: { svg: caharaBusto, pele: '#e6cbb5', roupa: '#e6cbb5', luva: '#2b2627', ancora: [300, 350] },

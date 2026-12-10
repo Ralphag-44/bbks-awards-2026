@@ -90,7 +90,7 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
     <path d="M876,700 L700,1400 M1044,700 L1220,1400" stroke="#c9a35a" stroke-width="8"/>` });
 
   /* bancos dos dois lados do corredor, fiéis de frente para a câmera (olhando o altar, atrás dela) */
-  const XW = 1200; // onde o Wendel senta (lado direito, colado no corredor)
+  const XW = 1350; // onde o Wendel senta (lado direito, colado no corredor)
   const corredor = (s) => 150 + 260 * s; // meia largura do corredor em cada fileira
   const banco = (y, alt, s) => { const g = corredor(s) - 20; return `<path d="M-200,${y} H${960 - g} V${y + alt} H-200 Z M${960 + g},${y} H${W + 200} V${y + alt} H${960 + g} Z" fill="#7a4a2a" ${c}/><path d="M-200,${y + 16} H${960 - g} M${960 + g},${y + 16} H${W + 200}" stroke="#a8693e" stroke-width="8"/>`; };
   const fila = (y, s, semente, buracos = []) => {
@@ -100,7 +100,7 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
     multidao(palco, B, pos, { semente, extra: fiel, balanca: 4, periodo: 4 * b });
   };
   fila(620, 0.45, 3); palco.grupo(B, {}, { filtro: 'boil', conteudo: banco(668, 60, 0.45) });
-  fila(740, 0.58, 4, [[XW, 120], [XW + 190, 110]]);
+  fila(740, 0.58, 4, [[XW, 130], [XW + 190, 110]]);
   // a senhora do lado (canta; depois faz "shhh")
   const senhora = { cabelo: 'coque', corCabelo: '#9a9a9a', oculos: true, roupa: '#8e44ad', pele: '#f1d0bb' };
   const sCanta = figurante(palco, B, { x: XW + 190, y: 740, s: 0.58 }, { ...senhora, expr: 'canta' });
@@ -108,11 +108,11 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
   sCanta.onda('y', 4, 4 * b);
 
   // Wendel na fileira do meio, colado no corredor, com o hinário
-  const wd = palco.personagem('wendel', B, { x: XW, y: 768, s: 0.44 }, { cenario: false, moldura: null, faixa: false });
+  const wd = palco.personagem('wendel', B, { x: XW, y: 738, s: 0.44 }, { cenario: false, moldura: null, faixa: false });
   wd.onda('r', 2, 4 * b);
   const pe = { pele: PELE.wendel, manga: ROUPA.wendel };
-  const bE = braco(palco, wd, { ...pe, ombro: [150, 560], a1: 40, a2: 135, pose: 'punho', esq: true, objeto: OBJ.livro, mangaAnte: 0.5 });
-  const bD = braco(palco, wd, { ...pe, ombro: [450, 560], a1: -30, a2: -110, pose: 'punho', mangaAnte: 0.5 });
+  const bE = braco(palco, wd, { ...pe, ombro: [150, 560], a1: 42, a2: 150, pose: 'punho', esq: true, objeto: OBJ.livro, mangaAnte: 0.5 });
+  const bD = braco(palco, wd, { ...pe, ombro: [450, 560], a1: -30, a2: -150, pose: 'punho', mangaAnte: 0.5 });
   palco.grupo(B, {}, { filtro: 'boil', conteudo: banco(810, 70, 0.58) });
   fila(900, 0.78, 5);
   palco.grupo(B, {}, { filtro: 'boil', conteudo: banco(980, 120, 0.78) });

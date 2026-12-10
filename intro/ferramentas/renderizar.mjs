@@ -45,7 +45,7 @@ async function abreChrome() {
   const perfil = mkdtempSync(join(tmpdir(), 'intro-chrome-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run',
     '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', '--window-size=1920,1080', 'about:blank'],
-  { stdio: ['ignore', 'ignore', 'pipe'] });
+  { stdio: ['ignore', 'ignore', 'pipe'], detached: true }); // grupo próprio: dá para matar todos os processos do Chrome juntos
   const url = await new Promise((ok, erro) => {
     let buf = '';
     proc.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
@@ -92,7 +92,12 @@ async function abreChrome() {
       const r = await pag('Page.captureScreenshot', { format: formato, quality: formato === 'jpeg' ? 95 : undefined, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1 } });
       return Buffer.from(r.data, 'base64');
     },
-    fecha() { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(perfil, { recursive: true, force: true }), 500); },
+    fecha() {
+      try { ws.close(); } catch {}
+      // mata o Chrome e apaga o perfil temporário na hora (o /tmp é RAM; um timer não roda se o processo já saiu)
+      try { process.kill(-proc.pid, 'SIGKILL'); } catch { try { proc.kill('SIGKILL'); } catch {} }
+      for (let k = 0; k < 20; k++) { try { rmSync(perfil, { recursive: true, force: true }); break; } catch { const t = Date.now(); while (Date.now() - t < 50); } }
+    },
   };
 }
 

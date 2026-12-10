@@ -78,6 +78,12 @@ export default function revolucao({ palco, som }, { cena, q, ativ: [a0, a1], hor
   </g>` });
   const calvo = palco.personagem('calvo', q, { x: 960, y: 296, s: 0.5 }, { cenario: false, moldura: null, faixa: false });
   corpo(palco, calvo, 'calvo', { pose: 'pe', calca: '#3b4a66', sapato: '#f6efdc' });
+  // cabeleira mais volumosa: uma nuvem de cachos maior atrás da cabeça
+  const cachoN = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
+  const nuvem = [[304, 70, 62], [236, 84, 56], [372, 84, 56], [180, 128, 52], [428, 128, 52], [156, 190, 50], [452, 190, 50],
+    [158, 256, 48], [450, 256, 48], [176, 318, 44], [432, 318, 44], [266, 58, 50], [342, 58, 50]].map((c) => cachoN(...c)).join('');
+  calvo.figura.el.insertAdjacentHTML('afterbegin', `<g transform="translate(304 250) scale(.8 .84) translate(-304 -250)"><g fill="#141216" stroke="#0a090b" stroke-width="5">${nuvem}</g>
+    <g fill="none" stroke="#5e5e74" stroke-width="3">${[[250, 60], [330, 48], [190, 110], [416, 110], [168, 200], [440, 200], [172, 280], [436, 280]].map(([x, y]) => `<path d="M${x - 14},${y + 6} C${x - 10},${y - 10} ${x + 12},${y - 8} ${x + 10},${y + 6}"/>`).join('')}</g></g>`);
   calvo.onda('r', 1.5, 4 * b);
   const pe = { pele: PELE.calvo, manga: ROUPA.calvo };
   const punho = braco(palco, calvo, { ...pe, ombro: [450, 560], a1: 155, a2: 15, pose: 'punho' });
