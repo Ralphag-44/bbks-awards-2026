@@ -4,6 +4,7 @@
 
    node intro/ferramentas/renderizar.mjs                 vídeo inteiro 1920×1080 → intro/saida/abertura.mp4
    node intro/ferramentas/renderizar.mjs --previa        960×540, bem mais rápido, para conferir
+   node intro/ferramentas/renderizar.mjs --rascunho      640×360 a 15 qps, o mais rápido, só para ver o movimento
    node intro/ferramentas/renderizar.mjs --de 8 --ate 14 só um trecho (em segundos)
    node intro/ferramentas/renderizar.mjs --quadro 12.5   só um PNG daquele instante
    --roteiro cenas/bar                                   outro roteiro (padrão: roteiro.js)
@@ -12,7 +13,8 @@
    Cada quadro é calculado a partir do tempo (não de um relógio), então o
    vídeo sai igual à prévia do estúdio, sem quadros pulados. */
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import os from 'node:os';
 import { tmpdir, freemem } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,14 +23,20 @@ import { servir } from './servir.mjs';
 const INTRO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args[i + 1] === undefined || args[i + 1].startsWith('--') ? true : args[i + 1]; };
-const PREVIA = !!opt('previa', false);
+const RASCUNHO = !!opt('rascunho', false);
+const PREVIA = RASCUNHO || !!opt('previa', false);
 const QUADRO = opt('quadro', null);
 const SEM_SOM = !!opt('sem-som', false);
 // cada Chrome em 1080p com os filtros usa ~1,5 GB: abre quantos a memória livre aguenta
-const TRAB_AUTO = Math.max(1, Math.min(4, Math.floor(freemem() / 1.6e9)));
+// Deixa folga para o resto do PC (navegador, editor…): usa no máximo metade da
+// memória livre e no máximo 3 Chromes, e só um render por vez (trava em saida/.renderizando).
+const TRAB_AUTO = Math.max(1, Math.min(3, Math.floor((freemem() * 0.5) / (RASCUNHO ? 0.8e9 : PREVIA ? 1.1e9 : 1.8e9))));
 const TRAB = Math.max(1, Number(opt('trabalhadores', TRAB_AUTO)));
-const CRF = String(opt('crf', PREVIA ? 23 : 16));
-const ESCALA = PREVIA ? 0.5 : 1;
+const CRF = String(opt('crf', RASCUNHO ? 28 : PREVIA ? 23 : 16));
+// a página é desenhada já na resolução final (os filtros ficam bem mais baratos em tela pequena)
+const ESCALA = RASCUNHO ? 1 / 3 : PREVIA ? 0.5 : 1;
+const PASSO = RASCUNHO ? 2 : 1; // rascunho: um quadro sim, um não (15 qps)
+const TAM = `${Math.round(1920 * ESCALA)}×${Math.round(1080 * ESCALA)}`;
 const CHROME = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser'].find((c) => { try { execFileSync('which', [c], { stdio: 'ignore' }); return true; } catch { return false; } });
 if (!CHROME) { console.error('✗ Chrome/Chromium não encontrado'); process.exit(1); }
 
@@ -62,7 +70,7 @@ async function abreChrome() {
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') erros.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
   });
   await pag('Runtime.enable');
-  await pag('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await pag('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: QUADRO !== null ? 1 : ESCALA, mobile: false });
   const avalia = async (expression) => {
     const r = await pag('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -81,7 +89,7 @@ async function abreChrome() {
     },
     async foto(t, formato = 'jpeg') {
       await avalia(`__intro.seek(${t})`);
-      const r = await pag('Page.captureScreenshot', { format: formato, quality: formato === 'jpeg' ? 95 : undefined, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: ESCALA } });
+      const r = await pag('Page.captureScreenshot', { format: formato, quality: formato === 'jpeg' ? 95 : undefined, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1 } });
       return Buffer.from(r.data, 'base64');
     },
     fecha() { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(perfil, { recursive: true, force: true }), 500); },
@@ -95,6 +103,17 @@ function ffmpeg(argumentos) {
 }
 
 /* ---------- principal ---------- */
+// um render por vez: dois ao mesmo tempo estouram a memória e travam o PC
+const TRAVA = join(INTRO, 'saida', '.renderizando');
+mkdirSync(join(INTRO, 'saida'), { recursive: true });
+if (existsSync(TRAVA)) {
+  const pid = Number(readFileSync(TRAVA, 'utf8'));
+  let vivo = false; try { process.kill(pid, 0); vivo = true; } catch {}
+  if (vivo) { console.error(`✗ já tem um render rodando (processo ${pid}). Espere ele terminar ou feche-o.`); process.exit(1); }
+}
+writeFileSync(TRAVA, String(process.pid));
+process.on('exit', () => { try { if (readFileSync(TRAVA, 'utf8') === String(process.pid)) rmSync(TRAVA); } catch {} });
+try { os.setPriority(10); } catch {} // prioridade baixa: o PC continua respondendo
 const srv = await servir(0, { recarga: false });
 const ROTEIRO = String(opt('roteiro', 'roteiro')).replace(/\.js$/, '');
 const BASE = ROTEIRO === 'roteiro' ? 'abertura' : ROTEIRO.split('/').pop();
@@ -121,10 +140,10 @@ try {
 
   const de = Number(opt('de', 0)), ate = Math.min(Number(opt('ate', duracao)), duracao);
   const n0 = Math.round(de * fps), n1 = Math.round(ate * fps), total = n1 - n0;
-  const saida = resolve(opt('saida', join(SAIDA_DIR, `${BASE}${PREVIA ? '-previa' : ''}${de || ate < duracao ? `-${de}-${ate}` : ''}.mp4`)));
+  const saida = resolve(opt('saida', join(SAIDA_DIR, `${BASE}${RASCUNHO ? '-rascunho' : PREVIA ? '-previa' : ''}${de || ate < duracao ? `-${de}-${ate}` : ''}.mp4`)));
   const tmp = mkdtempSync(join(tmpdir(), 'intro-render-'));
   limpa.push(() => rmSync(tmp, { recursive: true, force: true }));
-  console.log(`${total} quadros (${de}s → ${ate}s, ${fps} qps, ${PREVIA ? '960×540' : '1920×1080'}) com ${TRAB} Chrome(s)…`);
+  console.log(`${Math.ceil(total / PASSO)} quadros (${de}s → ${ate}s, ${fps / PASSO} qps, ${TAM}) com ${TRAB} Chrome(s)…`);
 
   // som em paralelo com a imagem
   const somPronto = SEM_SOM ? null : c0.avalia('__intro.wav()').then((b64) => { const f = join(tmp, 'som.wav'); writeFileSync(f, Buffer.from(b64, 'base64')); return f; });
@@ -132,7 +151,7 @@ try {
 
   // divide os quadros em blocos contínuos, um por Chrome
   const blocos = [];
-  const tam = Math.ceil(total / TRAB);
+  const tam = Math.ceil(total / TRAB / PASSO) * PASSO; // blocos alinhados ao passo
   for (let k = 0; k < TRAB && k * tam < total; k++) blocos.push([n0 + k * tam, Math.min(n1, n0 + (k + 1) * tam)]);
   let feitos = 0;
   const inicio = Date.now();
@@ -144,12 +163,12 @@ try {
     const c = k === 0 ? c0 : await abreChrome();
     if (k) { limpa.push(() => c.fecha()); await c.abre(ENDERECO); }
     const arq = join(tmp, `parte-${k}.mp4`);
-    const ff = ffmpeg(['-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', PREVIA ? 'veryfast' : 'slow', '-crf', CRF, '-pix_fmt', 'yuv420p', '-r', String(fps), arq]);
-    for (let i = a; i < b; i++) {
+    const ff = ffmpeg(['-f', 'image2pipe', '-framerate', String(fps / PASSO), '-c:v', 'mjpeg', '-i', '-',
+      '-c:v', 'libx264', '-preset', PREVIA ? 'veryfast' : 'slow', '-crf', CRF, '-pix_fmt', 'yuv420p', '-r', String(fps / PASSO), arq]);
+    for (let i = a; i < b; i += PASSO) {
       const img = await c.foto(i / fps);
       if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r));
-      feitos++;
+      feitos += PASSO;
       if (process.stdout.isTTY ? feitos % 5 === 0 : feitos % Math.ceil(total / 10) === 0) progresso();
     }
     ff.stdin.end();
