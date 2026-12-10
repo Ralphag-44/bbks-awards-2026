@@ -53,7 +53,6 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
   // cintura: continua a camiseta do busto até a calça (fica dentro do Artur, atrás dos braços)
   palco.grupo(artur, {}, { filtro: 'boil', conteudo: `<path d="M84,640 L516,640 C512,720 470,790 436,812 L164,812 C130,790 88,720 84,640 Z" fill="${ROUPA.artur}"/>
     <path d="M84,640 C88,720 130,790 164,812 L436,812 C470,790 512,720 516,640" fill="none" ${c}/><path d="M170,800 H430" stroke="${T}" stroke-width="7"/>` });
-  artur.onda('y', 4, 2 * b); arturPernas.onda('y', 4, 2 * b);
   const pA = { pele: PELE.artur, manga: ROUPA.artur };
   // punhos para cima, contando as repetições
   const aE = braco(palco, artur, { ...pA, ombro: [150, 560], a1: -30, a2: -130, pose: 'punho', esq: true });
@@ -86,16 +85,29 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
   aE.onda('a2', 18, b); aD.onda('a2', 18, b, { fase: Math.PI });
 
   // o urso, de regata, fazendo agachamento com uma barra enorme nas costas
+  // pernas do urso: pés fixos no chão, joelhos abrem conforme o corpo desce
+  const pernasU = palco.grupo(G, { x: 1600, y: 560, s: 0.85 }, { filtro: 'boil' });
+  const pernaU = [-1, 1].map(() => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); pernasU.el.appendChild(g); return g; });
   const ursoG = palco.grupo(G, { x: 1600, y: 560, s: 0.85 });
+  pernasU.aplicaExtra = (e, t) => {
+    const dy = (ursoG.estado(t).y - 560) / 0.85, L = 175;
+    pernaU.forEach((g, i) => {
+      const l = i ? 1 : -1, hx = l * 85, hy = 240 + dy, fx = l * 120, fy = 560;
+      const mx = (hx + fx) / 2, my = (hy + fy) / 2, d = Math.hypot(fx - hx, fy - hy), h = Math.sqrt(Math.max(0, L * L - d * d / 4));
+      const nx = -(fy - hy) / d, ny = (fx - hx) / d, s2 = nx * l > 0 ? 1 : -1, kx = mx + nx * h * s2, ky = my + ny * h * s2;
+      const p = `M${hx.toFixed(1)},${hy.toFixed(1)} L${kx.toFixed(1)},${ky.toFixed(1)} L${fx},${fy - 20}`;
+      g.innerHTML = `<path d="${p}" fill="none" stroke="${T}" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="#7a4a2a" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="${fx + l * 26}" cy="${fy + 6}" rx="82" ry="36" fill="#7a4a2a" stroke="${T}" stroke-width="5"/><ellipse cx="${fx + l * 30}" cy="${fy + 10}" rx="40" ry="18" fill="#b98a5e"/>`;
+    });
+  };
   const barraUrso = palco.grupo(ursoG, { y: -160 }, { filtro: 'boil', conteudo: `<g ${c}>
     <rect x="-470" y="-14" width="940" height="28" rx="10" fill="#9aa0aa"/>
     ${[-1, 1].map((l) => `<rect x="${l * 360 - 36}" y="-150" width="72" height="300" rx="14" fill="#1d1a18"/><rect x="${l * 425 - 26}" y="-120" width="52" height="240" rx="12" fill="#c0392b"/><rect x="${l * 300 - 9}" y="-46" width="18" height="92" fill="#3a3a40"/>`).join('')}</g>` });
-  const urso = palco.grupo(ursoG, {}, { filtro: 'boil', conteudo: ursoSVG({ regata: true, expr: 'bravo' }) });
+  const urso = palco.grupo(ursoG, {}, { filtro: 'boil', conteudo: ursoSVG({ regata: true, expr: 'bravo', pes: false }) });
   const pata = (l) => braco(palco, ursoG, { ombro: [l * 170, -110], l1: 170, l2: 120, larg: 90, manga: '#7a4a2a', pele: '#7a4a2a', mangaAnte: 1, a1: l * 50, a2: l * 130, pose: 'pata', esq: l < 0, tamMao: 1.4 });
   const pataE = pata(-1), pataD = pata(1);
   // desce e sobe: o urso inteiro abaixa, com um leve "amassado"
   ursoG.onda('y', 46, 4 * b, { fase: Math.PI / 2 });
-  urso.onda('sy', 0.04, 4 * b, { fase: Math.PI / 2 });
 
   // na frente: suporte de halteres, kettlebells, garrafinha e toalha
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>

@@ -1,8 +1,8 @@
-/* LOCAL 1: Calvo discursando numa revolução estilizada (cartaz construtivista, 1917).
+/* LOCAL 1: Leningrado. Calvo no caminhão de som de um ato do PSTU, no megafone.
    Hora: tira o relógio de bolso. */
 import { W, COR } from '../../motor/palco.js';
 import { sorteio } from '../../motor/tempo.js';
-import { braco, figurante, multidao, bandeira, fumaca, reage, carimbo, insercao, PELE, ROUPA } from '../kit.js';
+import { braco, corpo, multidao, bandeira, fumaca, reage, carimbo, insercao, OBJ, PELE, ROUPA } from '../kit.js';
 
 const T = COR.tinta;
 
@@ -20,7 +20,7 @@ export default function revolucao({ palco, som }, { cena, q, ativ: [a0, a1], hor
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `
     <circle cx="1250" cy="700" r="230" fill="#f2c14e" ${c}/>
     <path d="M-300,-40 L900,-300 L1300,-300 L-300,330 Z" fill="#1d1a18"/>
-    <text x="560" y="150" font-family="'Gochi Hand', cursive" font-size="150" fill="#f3d9a4" transform="rotate(-12 560 150)">1917</text>
+    <text x="520" y="160" font-family="'Gochi Hand', cursive" font-size="130" fill="#f3d9a4" transform="rotate(-12 520 160)">PSTU 16</text>
     <g fill="#3a1717" ${c}>
       <!-- cúpulas e torres -->
       <path d="M120,760 L120,560 L380,560 L380,760 Z"/>
@@ -45,65 +45,78 @@ export default function revolucao({ palco, som }, { cena, q, ativ: [a0, a1], hor
   for (let x = -60; x < W + 80; x += 120 + r() * 30) fundoPos.push([x, 770 + r() * 20, 0.48]);
   multidao(palco, q, fundoPos, { semente: 5, extra: chapeu, balanca: 8, periodo: b });
   [[140, 1], [560, 2], [1180, 3], [1560, 4], [1850, 5]].forEach(([x, f], k) => {
-    const band = bandeira(palco, q, { x, y: 900, s: 0.75 + (k % 2) * 0.15 }, { fase: f, estrela: k % 2 === 0 });
+    const band = bandeira(palco, q, { x, y: 900, s: 0.75 + (k % 2) * 0.15 }, { fase: f, estrela: k % 2 === 0, texto: 'PSTU' });
     band.onda('r', 4, 1.2, { fase: f });
   });
   const meioPos = [];
-  for (let x = 40; x < W; x += 150 + r() * 40) if (x < 470 || x > 1450) meioPos.push([x, 860 + r() * 20, 0.62]);
+  for (let x = 40; x < W; x += 150 + r() * 40) if (x < 480 || x > 1660) meioPos.push([x, 860 + r() * 20, 0.62]);
   multidao(palco, q, meioPos, { semente: 8, extra: (rr) => ({ ...chapeu(rr), bracos: rr() < 0.6 ? 'cima' : null }), balanca: 10, periodo: b });
 
-  /* carro blindado com o Calvo em cima, discursando */
+    /* caminhão de som do PSTU, com o Calvo em cima no megafone */
+  const pstu = (x, y, tam, cor = '#fbf3df') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="${tam}" fill="${cor}" stroke="none">PSTU 16</text>`;
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>
-    <path d="M700,560 L1220,560 L1250,690 L670,690 Z" fill="#5f6b52"/>
-    <rect x="860" y="520" width="200" height="60" rx="10" fill="#4d5843"/><path d="M1060,545 L1200,530" stroke-width="16"/><path d="M1060,545 L1200,530" stroke="#4d5843" stroke-width="8"/>
-    <path d="M560,690 L1360,690 L1420,800 L1380,880 L540,880 L500,800 Z" fill="#6e7b5f"/>
-    <path d="M520,800 L1400,800" stroke-width="6"/>
-    ${[620, 760, 1160, 1300].map((x) => `<rect x="${x - 40}" y="720" width="80" height="50" rx="6" fill="#4d5843"/>`).join('')}
-    ${Array.from({ length: 14 }, (_, i) => `<circle cx="${590 + i * 58}" cy="704" r="5" fill="#3a4232"/>`).join('')}
-    <path d="M860,690 L1060,690 L1040,860 L880,860 Z" fill="#b3262e"/>
-    <path d="M960,720 l16,42 l44,0 l-36,26 l14,44 l-38,-26 l-38,26 l14,-44 l-36,-26 l44,0 Z" fill="#f2c14e"/>
-    ${[640, 860, 1060, 1280].map((x) => `<circle cx="${x}" cy="890" r="74" fill="#1d1a18"/><circle cx="${x}" cy="890" r="30" fill="#5f6b52"/>`).join('')}
+    <!-- caixas de som empilhadas no fundo da carroceria -->
+    <rect x="560" y="560" width="190" height="200" rx="8" fill="#26221f"/>
+    <circle cx="655" cy="615" r="40" fill="#3a3530"/><circle cx="655" cy="615" r="14" fill="#1d1a18"/>
+    <circle cx="655" cy="705" r="40" fill="#3a3530"/><circle cx="655" cy="705" r="14" fill="#1d1a18"/>
+    <!-- poste com as cornetas -->
+    <path d="M1300,760 V420" stroke-width="12"/><path d="M1300,760 V420" stroke="#8a8f96" stroke-width="5"/>
+    <path d="M1296,450 L1220,400 L1200,440 L1296,470 Z" fill="#d8d4cc"/><path d="M1304,450 L1380,400 L1400,440 L1304,470 Z" fill="#d8d4cc"/>
+    <path d="M1296,520 L1230,500 L1220,540 L1296,540 Z" fill="#d8d4cc"/><path d="M1304,520 L1370,500 L1380,540 L1304,540 Z" fill="#d8d4cc"/>
+    <!-- cabine -->
+    <path d="M1380,900 L1380,600 Q1380,570 1410,570 L1540,570 Q1580,570 1600,620 L1640,760 L1640,900 Z" fill="#e9e2d0"/>
+    <path d="M1420,600 L1530,600 Q1556,600 1566,630 L1596,740 L1420,740 Z" fill="#9fc5e8"/>
+    <path d="M1440,620 L1470,620 L1440,700 Z" fill="#fff" stroke="none" opacity=".6"/>
+    <rect x="1620" y="820" width="40" height="40" rx="6" fill="#f2c14e"/>
+    <!-- carroceria -->
+    <rect x="520" y="760" width="880" height="140" fill="#c81d25"/>
+    <path d="M520,780 H1400" stroke-width="3" opacity=".5"/>
+    ${pstu(820, 868, 86)}
+    <path d="M1060,800 l10,26 l28,0 l-22,16 l8,28 l-24,-16 l-24,16 l8,-28 l-22,-16 l28,0 Z" fill="#f2c14e"/>
+    ${pstu(1230, 868, 60)}
+    ${[640, 820, 1230, 1500].map((x) => `<circle cx="${x}" cy="910" r="66" fill="#1d1a18"/><circle cx="${x}" cy="910" r="26" fill="#8a8f96"/>`).join('')}
   </g>` });
-  const calvo = palco.personagem('calvo', q, { x: 960, y: 466, s: 0.62 }, { cenario: false, moldura: null, faixa: false });
+  const calvo = palco.personagem('calvo', q, { x: 960, y: 296, s: 0.5 }, { cenario: false, moldura: null, faixa: false });
+  corpo(palco, calvo, 'calvo', { pose: 'pe', calca: '#3b4a66', sapato: '#f6efdc' });
   calvo.onda('r', 1.5, 4 * b);
   const pe = { pele: PELE.calvo, manga: ROUPA.calvo };
-  const punho = braco(palco, calvo, { ...pe, ombro: [500, 610], a1: 155, a2: 15, pose: 'punho', l1: 150, l2: 140 });
-  const aponta = braco(palco, calvo, { ...pe, ombro: [100, 610], a1: -120, a2: -25, pose: 'aberta', esq: true });
+  const punho = braco(palco, calvo, { ...pe, ombro: [450, 560], a1: 155, a2: 15, pose: 'punho' });
+  const fala = braco(palco, calvo, { ...pe, ombro: [150, 560], a1: 22, a2: 158, pose: 'punho', esq: true, objeto: `<g transform="scale(1.6)">${OBJ.megafone}</g>` });
+  // grade da carroceria, na frente das canelas
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g stroke="${T}" stroke-width="5"><path d="M760,700 H1290" stroke-width="12"/><path d="M760,700 H1290" stroke="#c9ccd1" stroke-width="5"/>
+    ${[770, 900, 1030, 1160, 1280].map((x) => `<path d="M${x},700 V760" stroke-width="10"/><path d="M${x},702 V760" stroke="#c9ccd1" stroke-width="4"/>`).join('')}</g>` });
   // soco no ar a cada 2 batidas, a multidão responde
   for (let t = a0 + b; t < a1 - b; t += 2 * b) {
     punho.vai(t, 0.12, { a1: 170, a2: 0 }, 'sai').vai(t + 0.12, 0.5, { a1: 150, a2: 20 }, 'suave');
     calvo.figura.amassa(t, 0.06, 0.3);
   }
-  aponta.onda('a1', 8, 4 * b);
-  const papeis = palco.grupo(q, {});
-  const ps = Array.from({ length: 22 }, () => {
-    const e = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    e.innerHTML = `<g filter="url(#boil)"><rect x="-16" y="-22" width="32" height="44" fill="#f3ead6" stroke="${T}" stroke-width="3"/><path d="M-10,-10 h20 M-10,0 h16 M-10,10 h18" stroke="${T}" stroke-width="2" opacity=".5"/></g>`;
-    papeis.el.appendChild(e);
-    return { e, x: r() * W, f: r(), v: 0.12 + r() * 0.1, g: r() * 6 };
-  });
-  papeis.aplicaExtra = (e, t) => ps.forEach((p) => {
-    const u = (p.f + t * p.v) % 1;
-    p.e.setAttribute('transform', `translate(${(p.x + Math.sin(t * 2 + p.g) * 60).toFixed(1)} ${(-100 + u * 1300).toFixed(1)}) rotate(${((t * 90 + p.g * 60) % 360).toFixed(0)}) scale(${(0.6 + 0.4 * Math.cos(t * 3 + p.g)).toFixed(2)} 1)`);
-  });
+  fala.onda('a2', 3, 2 * b);
+
+  /* faixas seguradas pela multidão dos lados */
+  const faixa = (x0, x1, y, txt, cor) => palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>
+    <path d="M${x0},${y + 150} V${y - 20} M${x1},${y + 150} V${y - 20}" stroke-width="10"/><path d="M${x0},${y + 150} V${y - 20} M${x1},${y + 150} V${y - 20}" stroke="#8a5a32" stroke-width="5"/>
+    <path d="M${x0},${y} Q${(x0 + x1) / 2},${y + 14} ${x1},${y} L${x1},${y + 90} Q${(x0 + x1) / 2},${y + 104} ${x0},${y + 90} Z" fill="${cor}"/>
+    <text x="${(x0 + x1) / 2}" y="${y + 66}" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="54" fill="#fbf3df" stroke="none">${txt}</text></g>` });
+  faixa(40, 470, 700, 'GREVE GERAL JÁ!', '#c81d25');
+  faixa(1680, 1900, 700, 'FORA TODOS!', '#1d1a18');
 
   /* primeira fila, de costas para a câmera, com punhos e bandeiras */
   const frente = [];
   for (let x = -40; x < W + 100; x += 200 + r() * 40) frente.push([x, 1010 + r() * 20, 0.95]);
   multidao(palco, q, frente, { semente: 12, extra: (rr) => ({ ...chapeu(rr), costas: true, bracos: rr() < 0.5 ? 'cima' : null }), balanca: 12, periodo: b });
-  [[260, 3], [1560, 6]].forEach(([x, f]) => bandeira(palco, q, { x, y: 1100, s: 1.1 }, { fase: f }).onda('r', 5, 1.1, { fase: f }));
+  [[260, 3], [1560, 6]].forEach(([x, f]) => bandeira(palco, q, { x, y: 1100, s: 1.1 }, { fase: f, texto: 'PSTU' }).onda('r', 5, 1.1, { fase: f }));
 
   for (let k = 0; k < 3; k++) som.efeito('viva', a0 + 0.2 + k * 4 * b, { dur: 1.6, vol: 0.7 });
   palco.tremor(a0 + b, 6, 0.3);
 
   /* câmera: a praça inteira, depois o Calvo */
-  q.planos({ a0, a1, h0 }, { largo: [960, 560, 1], passeio: [900, 520, 1.07], close: [960, 450, 2.0], tClose: 2.6, hora: [960, 440, 1.9] });
+  q.planos({ a0, a1, h0 }, { largo: [960, 560, 1], passeio: [900, 520, 1.07], close: [960, 360, 1.75], tClose: 2.6, hora: [960, 330, 1.75] });
 
   /* ---------- hora: relógio de bolso ---------- */
   punho.vai(h0, 0.3, { a1: 40, a2: 110 }, 'suave');
-  aponta.vai(h0, 0.3, { a1: -30, a2: -100 }, 'suave');
+  fala.vai(h0, 0.3, { a1: -20, a2: -60, am: 0 }, 'suave');
   const tIn = h0 + 0.35, tOut = h0 + 4 * b - 0.85;
   insercao(palco, cena, tIn, tOut, { tipo: 'bolso', cor: '#8a1c1c', pele: PELE.calvo, manga: ROUPA.calvo, som });
-  reage(palco, cena, calvo, tOut + 0.05, { ...q.naTela(tOut, 1080, 300), som, forte: true, pulo: 30 });
+  reage(palco, cena, calvo, tOut + 0.05, { ...q.naTela(tOut, 1060, 170), som, forte: true, pulo: 30 });
   carimbo(palco, cena, tOut + 0.15, { x: 1480, y: 300 });
 }

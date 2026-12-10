@@ -3,7 +3,7 @@
    Hora: olha o relógio de pulso e a corda arrebenta. */
 import { W, COR } from '../../motor/palco.js';
 import { sorteio } from '../../motor/tempo.js';
-import { braco, reage, carimbo, insercao, PELE, ROUPA } from '../kit.js';
+import { braco, corpo, reage, carimbo, insercao, PELE, ROUPA } from '../kit.js';
 
 const T = COR.tinta;
 const NS = 'http://www.w3.org/2000/svg';
@@ -74,11 +74,17 @@ export default function quarto({ palco, som }, { cena, q, ativ: [a0, a1], hora: 
   palco.grupo(q, { o: 0.5 }, { conteudo: `<path d="M1544,572 L1656,572 L1670,632 L1530,632 Z" fill="#fff"/>` }).onda('o', 0.2, 1.7);
   palco.grupo(q, {}, { conteudo: `<defs><radialGradient id="qLuz" cx="1800" cy="520" r="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><rect x="-300" y="-300" width="${W + 600}" height="1700" fill="url(#qLuz)" style="mix-blend-mode:screen"/>` });
 
-  /* cama: cabeceira atrás; Thiago sentado; colcha na frente */
+  /* cama: cabeceira e colcha atrás; Thiago sentado na beira, de corpo inteiro */
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}><path d="M500,720 L500,500 C500,460 1300,460 1300,500 L1300,720 Z" fill="#6b3a22"/><path d="M540,700 V520 M1260,700 V520" stroke="#8a5a32" stroke-width="10"/></g>` });
+  palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>
+    <path d="M460,800 C600,770 1200,770 1340,800 L1360,920 L440,920 Z" fill="#6a4a8a"/>
+    <path d="M460,800 C600,840 1200,840 1340,800" fill="none" stroke="#8a6aaa" stroke-width="12"/>
+    ${[560, 760, 960, 1160].map((x) => `<path d="M${x},850 l30,30 l-30,30 l-30,-30 Z" fill="#f2c14e" opacity=".8"/>`).join('')}
+    <path d="M460,920 V970 M1340,920 V970" stroke-width="16"/></g>` });
   const th = palco.personagem('thiago', q, { x: 880, y: 528, s: 0.62 }, { cenario: false, moldura: null, faixa: false });
   th.onda('r', 2.5, 2 * b);
   const pe = { pele: PELE.thiago, manga: ROUPA.thiago };
+  corpo(palco, th, 'thiago', { pose: 'sentado', calca: '#3b4a66', sapato: '#1d1a18' });
   palco.grupo(th, {}, { filtro: 'boil', conteudo: `<g transform="translate(250 720) scale(-1 1) rotate(28)" ${c}>
     <rect x="-560" y="-22" width="420" height="44" fill="#5a3a20"/>
     ${[-520, -470, -420, -370, -320, -270, -220].map((x) => `<path d="M${x},-22 V22" stroke="#c9a35a" stroke-width="4"/>`).join('')}
@@ -90,11 +96,6 @@ export default function quarto({ palco, som }, { cena, q, ativ: [a0, a1], hora: 
   const mao2 = braco(palco, th, { ...pe, ombro: [150, 560], a1: -10, a2: 90, pose: 'punho', esq: true, mangaAnte: 0.15 }); // mão que bate
   mao2.onda('a2', 14, b / 2, { de: a0, ate: h0 + 0.3 });
   braco1.onda('am', 6, 2 * b);
-  palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>
-    <path d="M460,800 C600,770 1200,770 1340,800 L1360,920 L440,920 Z" fill="#6a4a8a"/>
-    <path d="M460,800 C600,840 1200,840 1340,800" fill="none" stroke="#8a6aaa" stroke-width="12"/>
-    ${[560, 760, 960, 1160].map((x) => `<path d="M${x},850 l30,30 l-30,30 l-30,-30 Z" fill="#f2c14e" opacity=".8"/>`).join('')}
-    <path d="M460,920 V970 M1340,920 V970" stroke-width="16"/></g>` });
   // gato dormindo na cama, rabo balançando
   const gato = palco.grupo(q, { x: 1200, y: 770 }, { filtro: 'boil', conteudo: `<g ${c}><ellipse cx="0" cy="0" rx="90" ry="44" fill="#e67e22"/><circle cx="-70" cy="-20" r="36" fill="#e67e22"/>
     <path d="M-96,-40 L-92,-74 L-74,-50 M-56,-48 L-46,-78 L-38,-46" fill="#e67e22"/><path d="M-84,-20 q6,4 12,0 M-62,-20 q6,4 12,0" fill="none" stroke-width="3"/>

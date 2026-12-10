@@ -12,6 +12,56 @@ const el = (tag) => document.createElementNS(NS, tag);
 export const PELE = { neto: '#b97a52', thiago: '#efcdb3', lua: '#f0cfc2', canto: '#a8714a', wendel: '#efc9ad', jp: '#ecc6ab', labubu: '#efcbb6', theo: '#e8c2a8', pedro: '#f1cfb7', artur: '#f2d3bd', calvo: '#f1d0bb' };
 export const ROUPA = { neto: '#26221f', thiago: '#1f1d1c', lua: '#1c1a1a', canto: '#222', wendel: '#8ec5e8', jp: '#7a2233', labubu: '#1f2a44', theo: '#8a8d91', pedro: '#f3ecd9', artur: '#d9c7a6', calvo: '#1d1b1b' };
 
+/* ---------------- corpo inteiro ----------------
+   As caricaturas são bustos (caixa 600×700, base reta em y=700). corpo() desenha
+   o resto dentro do próprio personagem: a camiseta continua até a cintura (y 900),
+   e embaixo vêm calça e sapatos. Chame logo depois de criar o personagem e antes
+   dos braços, para os braços ficarem na frente.
+   pose 'pe': pés em y≈1290 · 'sentado' (de frente, joelhos para a câmera): pés em y≈1220.
+   saia: cor da saia (no lugar da calça) · listras: cor das listras da camiseta */
+export const TORSO = { neto: '#e9e7e2', wendel: '#8ec5e8', theo: '#9a9ea4' };
+export function corpo(palco, ator, id, { pose = 'pe', roupa, calca = '#2b3a55', sapato = '#f6efdc', larg = [40, 562], cintura = [158, 442], saia = null, listras = null, cinto = true } = {}) {
+  const cor = roupa || TORSO[id] || ROUPA[id] || '#333';
+  const [L, R] = larg, [c0, c1] = cintura;
+  const sent = pose === 'sentado';
+  const tronco = `M${L},660 C${L + 6},770 ${c0 - 34},860 ${c0},902 L${c1},902 C${c1 + 34},860 ${R - 6},770 ${R},660 Z`;
+  const lados = `M${L},660 C${L + 6},770 ${c0 - 34},860 ${c0},902 M${c1},902 C${c1 + 34},860 ${R - 6},770 ${R},660`;
+  const cid = `tronco${++corpo.n}`;
+  const faixas = listras ? Array.from({ length: 7 }, (_, k) => `<rect x="${c0 - 120 + k * 80}" y="660" width="26" height="242" fill="${listras}"/>`).join('') : '';
+  const cx = (c0 + c1) / 2;
+  let baixo;
+  if (saia) {
+    const fim = sent ? 1060 : 1150;
+    baixo = `<path d="M${c0 - 6},896 L${c1 + 6},896 L${c1 + 70},${fim} C${cx + 60},${fim + 26} ${cx - 60},${fim + 26} ${c0 - 70},${fim} Z" fill="${saia}"/>
+      <path d="M${cx - 60},920 L${cx - 90},${fim} M${cx + 60},920 L${cx + 90},${fim} M${cx},916 V${fim + 10}" stroke-width="3" opacity=".45"/>
+      <path d="M${cx - 92},${fim + 10} L${cx - 96},${sent ? 1210 : 1270} M${cx + 92},${fim + 10} L${cx + 96},${sent ? 1210 : 1270}" stroke="${T}" stroke-width="58" stroke-linecap="round"/>
+      <path d="M${cx - 92},${fim + 10} L${cx - 96},${sent ? 1210 : 1270} M${cx + 92},${fim + 10} L${cx + 96},${sent ? 1210 : 1270}" stroke="#efe9e2" stroke-width="46" stroke-linecap="round"/>
+      <ellipse cx="${cx - 104}" cy="${sent ? 1226 : 1286}" rx="52" ry="22" fill="${sapato}"/><ellipse cx="${cx + 104}" cy="${sent ? 1226 : 1286}" rx="52" ry="22" fill="${sapato}"/>`;
+  } else if (sent) {
+    // de frente, sentado: coxas encurtadas (joelhos vêm para a câmera) e canelas para baixo
+    baixo = `<path d="M${c0},898 L${c1},898 L${c1 + 18},990 C${c1},1012 ${cx + 20},1012 ${cx + 6},996 L${cx - 6},996 C${cx - 20},1012 ${c0},1012 ${c0 - 18},990 Z" fill="${calca}"/>
+      <path d="M${cx},910 V994" stroke-width="3" opacity=".6"/>
+      <path d="M${cx - 80},1000 L${cx - 84},1196 L${cx - 20},1196 L${cx - 18},1000 Z M${cx + 80},1000 L${cx + 84},1196 L${cx + 20},1196 L${cx + 18},1000 Z" fill="${calca}"/>
+      <ellipse cx="${cx - 58}" cy="${1206}" rx="58" ry="24" fill="${sapato}"/><ellipse cx="${cx + 58}" cy="${1206}" rx="58" ry="24" fill="${sapato}"/>`;
+  } else {
+    baixo = `<path d="M${c0},898 L${c1},898 L${c1 + 6},1000 L${cx + 8},1000 L${cx},960 L${cx - 8},1000 L${c0 - 6},1000 Z" fill="${calca}"/>
+      <path d="M${c0 - 6},990 L${c0 + 4},1270 L${cx - 14},1270 L${cx - 6},990 Z M${c1 + 6},990 L${c1 - 4},1270 L${cx + 14},1270 L${cx + 6},990 Z" fill="${calca}"/>
+      <ellipse cx="${(c0 + cx) / 2 - 10}" cy="1282" rx="70" ry="26" fill="${sapato}"/><ellipse cx="${(c1 + cx) / 2 + 10}" cy="1282" rx="70" ry="26" fill="${sapato}"/>`;
+  }
+  const g = palco.grupo(ator, {}, { filtro: 'boil', conteudo: `<g stroke="${T}" stroke-width="5" stroke-linejoin="round">
+    ${baixo}
+    <path d="${tronco}" fill="${cor}" stroke="none"/>
+    ${faixas ? `<clipPath id="${cid}"><path d="${tronco}"/></clipPath><g clip-path="url(#${cid})">${faixas}</g>` : ''}
+    <path d="${lados}" fill="none"/>
+    ${cinto ? `<path d="M${c0 - 2},900 H${c1 + 2}" stroke-width="12"/><rect x="${cx - 16}" y="890" width="32" height="20" rx="3" fill="#c9a35a" stroke-width="3"/>` : `<path d="M${c0},900 H${c1}" stroke-width="5"/>`}
+  </g>` });
+  // o corpo vai para trás do busto (a base reta do busto some atrás do contorno)
+  const fig = ator.figura?.el?.parentNode;
+  if (fig && fig.parentNode === ator.el) ator.el.insertBefore(g.el, fig.nextSibling);
+  return g;
+}
+corpo.n = 0;
+
 /* ---------------- mãos ----------------
    desenhadas com o pulso em (0,0) e os dedos para cima (−y), ~70 px */
 export function maoSVG(pose, pele) {
@@ -67,7 +117,7 @@ export function braco(palco, pai, { ombro, l1 = 150, l2 = 140, larg = 50, manga 
     linhaM.setAttribute('d', `M${ox.toFixed(1)},${oy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${mx.toFixed(1)},${my.toFixed(1)}`);
     const px = -fy * (larg / 2 + 3), py = fx * (larg / 2 + 3);
     punho.setAttribute('d', `M${(mx - px).toFixed(1)},${(my - py).toFixed(1)} L${(mx + px).toFixed(1)},${(my + py).toFixed(1)}`);
-    const rx = ex + fx * l2 * 0.78, ry = ey + fy * l2 * 0.78;
+    const rx = ex + fx * l2 * 0.86, ry = ey + fy * l2 * 0.86; // logo antes da mão
     rel.setAttribute('transform', `translate(${rx.toFixed(1)} ${ry.toFixed(1)}) rotate(${(-A).toFixed(1)})`);
     mao.setAttribute('transform', `translate(${wx.toFixed(1)} ${wy.toFixed(1)}) rotate(${(180 - A + e.am).toFixed(1)})`);
   };
@@ -83,9 +133,18 @@ export function sorteiaFigurante(r, extra = {}) {
   const tipos = ['curto', 'curto', 'longo', 'cacheado', 'careca', 'coque', 'franja', 'ondulado'];
   return { pele: PELES[Math.floor(r() * PELES.length)], cabelo: tipos[Math.floor(r() * tipos.length)], corCabelo: CABELOS[Math.floor(r() * CABELOS.length)], roupa: ROUPAS[Math.floor(r() * ROUPAS.length)], larg: 0.9 + r() * 0.25, ...extra };
 }
-export function figuranteSVG({ pele = '#f1d0bb', cabelo = 'curto', corCabelo = '#3b2a20', roupa = '#2e86ab', larg = 1, expr = 'neutro', costas = false, oculos = false, chapeu = null, corChapeu = '#5a4a3a', gola = null, extra = '', acima = '', base = 330, barba = false }) {
+export function figuranteSVG({ pele = '#f1d0bb', cabelo = 'curto', corCabelo = '#3b2a20', roupa = '#2e86ab', larg = 1, expr = 'neutro', costas = false, oculos = false, chapeu = null, corChapeu = '#5a4a3a', gola = null, extra = '', acima = '', base = 330, barba = false, pernas = false, calca = '#2b3a55', sapato = '#1d1a18' }) {
   const c = `stroke="${T}" stroke-width="4" stroke-linejoin="round"`;
   const L = 120 * larg;
+  // de pé, corpo inteiro: o tronco continua até a cintura, calça e sapatos (pés em base + 410)
+  let baixo = '', cintura = '';
+  if (pernas) {
+    const M = L * 0.74, y1 = base + 110, y2 = base + 400;
+    baixo = `<path d="M${-M},${y1 - 6} L${M},${y1 - 6} L${M + 6},${y2} L10,${y2} L0,${y1 + 70} L-10,${y2} L${-M - 6},${y2} Z" fill="${calca}" ${c}/>
+      <ellipse cx="${-M * 0.55}" cy="${y2 + 8}" rx="${M * 0.62}" ry="20" fill="${sapato}" ${c}/><ellipse cx="${M * 0.55}" cy="${y2 + 8}" rx="${M * 0.62}" ry="20" fill="${sapato}" ${c}/>`;
+    const lado = `M${-L},${base - 8} C${-L},${base + 50} ${-M},${base + 80} ${-M},${y1} M${M},${y1} C${M},${base + 80} ${L},${base + 50} ${L},${base - 8}`;
+    cintura = `<path d="M${-L},${base - 8} C${-L},${base + 50} ${-M},${base + 80} ${-M},${y1} L${M},${y1} C${M},${base + 80} ${L},${base + 50} ${L},${base - 8} Z" fill="${roupa}"/><path d="${lado}" fill="none" ${c}/><path d="M${-M},${y1} H${M}" stroke="${T}" stroke-width="8"/>`;
+  }
   const corpo = `<path d="M${-L},${base} C${-L},170 ${-L * 0.75},120 -40,108 L40,108 C${L * 0.75},120 ${L},170 ${L},${base} Z" fill="${roupa}" ${c}/>
     <path d="M-30,60 L-34,112 Q0,140 34,112 L30,60 Z" fill="${pele}" ${c}/>`;
   const atras = { longo: `<path d="M-82,-30 C-96,40 -90,110 -70,150 L70,150 C90,110 96,40 82,-30 Z" fill="${corCabelo}" ${c}/>`, ondulado: `<path d="M-84,-30 C-110,20 -80,60 -100,100 C-90,140 -60,150 -40,140 L40,140 C60,150 90,140 100,100 C80,60 110,20 84,-30 Z" fill="${corCabelo}" ${c}/>` }[cabelo] || '';
@@ -126,7 +185,7 @@ export function figuranteSVG({ pele = '#f1d0bb', cabelo = 'curto', corCabelo = '
     capuz: `<path d="M-96,60 C-110,-60 -60,-118 0,-118 C60,-118 110,-60 96,60 L74,60 C80,-40 50,-84 0,-84 C-50,-84 -80,-40 -74,60 Z" fill="${corChapeu}" ${c}/>`,
   }[chapeu] || '';
   const golaS = { gravata: `<path d="M-8,112 L8,112 L14,200 L0,216 L-14,200 Z" fill="#8b1e2d" ${c}/>`, laco: `<path d="M0,116 L-26,104 L-26,130 Z M0,116 L26,104 L26,130 Z" fill="${T}"/><path d="M0,116 L-10,170 M0,116 L10,170" stroke="${T}" stroke-width="4"/>`, braçadeira: '' }[gola] || '';
-  return `<g>${atras}${corpo}${golaS}${extra}${cabeca}${nuca}${rosto}${frente}${chap}${acima}</g>`;
+  return `<g>${baixo}${atras}${corpo}${cintura}${golaS}${extra}${cabeca}${nuca}${rosto}${frente}${chap}${acima}</g>`;
 }
 
 /** figurante como ator (filtro, posição, escala). Âncora na base do corpo. */
@@ -192,8 +251,13 @@ export function celular(palco, camada, props, { notifs = [], hora = '19:58', dat
     <rect x="-40" y="-296" width="80" height="18" rx="9" fill="#111"/>
     <text y="-150" text-anchor="middle" font-family="${FONTE}" font-size="110" fill="#fff">${hora}</text>
     <text y="-100" text-anchor="middle" font-family="${FONTE}" font-size="28" fill="#dfe6ff">${data}</text>`;
+  // as notificações só aparecem dentro da tela (entram deslizando pela borda)
+  const cid = `celTela${++celular.n}`;
+  a.el.insertAdjacentHTML('beforeend', `<clipPath id="${cid}"><rect x="-152" y="-306" width="304" height="612" rx="30"/></clipPath>`);
+  const tela = palco.grupo(a, {});
+  tela.el.setAttribute('clip-path', `url(#${cid})`);
   a.notifs = notifs.map((txt, i) => {
-    const n = palco.grupo(a, { y: -30 + i * 96, o: 0 });
+    const n = palco.grupo(tela, { y: -30 + i * 96, o: 0 });
     n.el.innerHTML = `<rect x="-140" y="-38" width="280" height="80" rx="18" fill="#f4f1ea" stroke="${T}" stroke-width="3"/>
       <path d="M-104,8 C-122,-6 -116,-24 -104,-14 C-92,-24 -86,-6 -104,8 Z" fill="#e0245e"/>
       <text x="-78" y="-6" font-family="${FONTE}" font-size="22" fill="${T}">${txt.split('|')[0]}</text>
@@ -202,6 +266,7 @@ export function celular(palco, camada, props, { notifs = [], hora = '19:58', dat
   });
   return a;
 }
+celular.n = 0;
 
 /** balão de fala. Âncora na ponta da cauda. */
 export function balao(palco, camada, texto, props, { tam = 64, cauda = [-60, 90], larg } = {}) {
@@ -293,12 +358,14 @@ export function carimbo(palco, camada, t, props = {}, txt = '19:58') {
 }
 
 /** bandeira tremulando num mastro. Âncora no pé do mastro. */
-export function bandeira(palco, camada, props, { cor = '#c81d25', alt = 420, larg = 230, fase = 0, estrela = true } = {}) {
+export function bandeira(palco, camada, props, { cor = '#c81d25', alt = 420, larg = 230, fase = 0, estrela = true, texto = '' } = {}) {
   const a = palco.grupo(camada, props, { filtro: 'boil' });
   const pano = el('path'); pano.setAttribute('fill', cor); pano.setAttribute('stroke', T); pano.setAttribute('stroke-width', 4); pano.setAttribute('stroke-linejoin', 'round');
   const est = el('path'); est.setAttribute('fill', '#f2c14e'); est.setAttribute('stroke', T); est.setAttribute('stroke-width', 2.5);
   a.el.innerHTML = `<path d="M0,0 V${-alt - 20}" stroke="${T}" stroke-width="14" stroke-linecap="round"/><path d="M0,0 V${-alt - 20}" stroke="#8a5a32" stroke-width="7" stroke-linecap="round"/><circle cy="${-alt - 26}" r="10" fill="#f2c14e" stroke="${T}" stroke-width="3"/>`;
   a.el.appendChild(pano); if (estrela) a.el.appendChild(est);
+  let txt = null;
+  if (texto) { txt = el('text'); txt.setAttribute('font-family', FONTE); txt.setAttribute('font-size', Math.round(larg * 0.3)); txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#fbf3df'); txt.setAttribute('stroke', T); txt.setAttribute('stroke-width', 2); txt.textContent = texto; a.el.appendChild(txt); }
   const h = larg * 0.62, y0 = -alt;
   a.aplicaExtra = (e, t) => {
     const n = 8, top = [], bot = [];
@@ -308,6 +375,7 @@ export function bandeira(palco, camada, props, { cor = '#c81d25', alt = 420, lar
     }
     pano.setAttribute('d', `M${top.join(' L')} L${bot.join(' L')} Z`);
     const ux = 0.25, dy = Math.sin(t * 7 + fase - ux * 4) * 16 * ux, cx = larg * ux, cy = y0 + h * 0.3 + dy;
+    if (txt) { const u2 = estrela ? 0.62 : 0.5, d2 = Math.sin(t * 7 + fase - u2 * 4) * 16 * u2; txt.setAttribute('x', (larg * u2).toFixed(1)); txt.setAttribute('y', (y0 + h * 0.62 + d2).toFixed(1)); txt.setAttribute('transform', `rotate(${(Math.cos(t * 7 + fase - u2 * 4) * -8).toFixed(1)} ${(larg * u2).toFixed(1)} ${(y0 + h * 0.5 + d2).toFixed(1)})`); }
     est.setAttribute('d', Array.from({ length: 10 }, (_, k) => { const g = (k * 36 - 90) * Math.PI / 180, rr = k % 2 ? 9 : 22; return `${k ? 'L' : 'M'}${(cx + Math.cos(g) * rr).toFixed(1)},${(cy + Math.sin(g) * rr).toFixed(1)}`; }).join(' ') + 'Z');
   };
   return a;
@@ -319,17 +387,23 @@ export const OBJ = {
   taca: (cor = '#e0245e') => `<g transform="translate(0 -30)" stroke="${T}" stroke-width="4" stroke-linejoin="round"><path d="M-30,-90 Q-30,-30 0,-26 Q30,-30 30,-90 Z" fill="#e9f3f5" opacity=".9"/><path d="M-27,-66 Q-26,-30 0,-28 Q26,-30 27,-66 Z" fill="${cor}"/><path d="M0,-26 V20 M-22,22 H22" fill="none" stroke-width="6"/></g>`,
   cigarro: `<g transform="translate(-26 -58) rotate(-70)"><rect x="-6" y="-60" width="12" height="70" rx="3" fill="#f6f1e4" stroke="${T}" stroke-width="3"/><rect x="-6" y="-10" width="12" height="20" fill="#d9a35a" stroke="${T}" stroke-width="3"/><circle cy="-62" r="7" fill="#ff7a2a"/></g>`,
   carta: `<g transform="translate(0 -96) rotate(-6)"><rect x="-34" y="-48" width="68" height="96" rx="8" fill="#f6f1e4" stroke="${T}" stroke-width="3"/><rect x="-27" y="-41" width="54" height="82" rx="5" fill="#b3262e"/></g>`,
+  // leque de cartas de Magic: borda preta, moldura na cor do mana, arte, caixa de texto
+  lequeMagic: `<g transform="translate(0 -84)">${['#f3ead0', '#2e86ab', '#3a3a3a', '#c0392b', '#3d9970'].map((cor, k) => `<g transform="rotate(${-30 + k * 15} 0 40)"><rect x="-30" y="-50" width="60" height="86" rx="5" fill="#141210" stroke="${T}" stroke-width="3"/><rect x="-25" y="-45" width="50" height="76" rx="3" fill="${cor}" stroke="none"/><rect x="-21" y="-42" width="42" height="7" rx="2" fill="#efe6d2" stroke="none"/><rect x="-21" y="-33" width="42" height="28" fill="${['#9fc5e8', '#6a8caf', '#7d6a8c', '#e8a05a', '#88b07a'][k]}" stroke="#141210" stroke-width="1.5"/><path d="M-21,-12 L-10,-22 L-2,-14 L8,-26 L21,-12 Z" fill="#00000033" stroke="none"/><rect x="-21" y="-2" width="42" height="5" rx="1" fill="#efe6d2" stroke="none"/><rect x="-21" y="5" width="42" height="22" fill="#efe6d2" stroke="none"/><path d="M-17,10 H15 M-17,16 H12 M-17,22 H14" stroke="#8a8070" stroke-width="1.5"/><circle cx="16" cy="-38.5" r="2.6" fill="${cor === '#f3ead0' ? '#e8d9a0' : cor}" stroke="#141210" stroke-width="1"/></g>`).join('')}</g>`,
+  // verso de carta de Magic (para quem segura de costas para a câmera)
+  versoMagic: `<g transform="translate(0 -84)">${[-30, -15, 0, 15, 30].map((g) => `<g transform="rotate(${g} 0 40)"><rect x="-30" y="-50" width="60" height="86" rx="5" fill="#141210" stroke="${T}" stroke-width="3"/><rect x="-25" y="-45" width="50" height="76" rx="3" fill="#6b4226" stroke="none"/><ellipse cx="0" cy="-7" rx="18" ry="28" fill="#2c4a7a" stroke="#c9a35a" stroke-width="2"/><path d="M-8,-20 C4,-12 -6,0 6,8" stroke="#e8a05a" stroke-width="2.5" fill="none"/></g>`).join('')}</g>`,
   leque: `<g transform="translate(0 -84)">${[-30, -15, 0, 15, 30].map((g) => `<g transform="rotate(${g} 0 40)"><rect x="-30" y="-50" width="60" height="86" rx="7" fill="#fbfaf6" stroke="${T}" stroke-width="3"/><text x="-14" y="-24" font-family="${FONTE}" font-size="20" text-anchor="middle" fill="${g % 30 ? '#c81d25' : T}">${'AKQJ7'[(g + 30) / 15]}</text></g>`).join('')}</g>`,
   celular: `<g transform="translate(0 -70) rotate(4)"><rect x="-34" y="-62" width="68" height="124" rx="12" fill="#1b1b1f" stroke="${T}" stroke-width="4"/><rect x="-28" y="-54" width="56" height="106" rx="7" fill="#5b7bd5"/></g>`,
+  // megafone: cabo na mão, boca do lado do rosto (+x), corneta para fora (−x)
+  megafone: `<g transform="translate(0 -46)" stroke="${T}" stroke-width="4" stroke-linejoin="round"><path d="M-8,-10 L-8,20 L8,20 L8,-10 Z" fill="#3a3530"/><path d="M40,-38 L20,-38 L-60,-78 L-60,26 L20,-14 L40,-14 Z" fill="#f2f0ea"/><path d="M-60,-78 L-60,26" stroke-width="7"/><path d="M-60,-74 Q-74,-26 -60,22" fill="#c81d25"/><rect x="38" y="-40" width="16" height="28" rx="4" fill="#3a3530"/></g>`,
   livro: `<g transform="translate(0 -58)" stroke="${T}" stroke-width="4" stroke-linejoin="round"><path d="M0,-40 L-70,-52 L-70,40 L0,52 Z" fill="#7a2233"/><path d="M0,-40 L70,-52 L70,40 L0,52 Z" fill="#7a2233"/><path d="M0,-34 L-60,-44 L-60,34 L0,44 Z M0,-34 L60,-44 L60,34 L0,44 Z" fill="#f6efdc"/><path d="M-50,-26 L-10,-20 M-50,-10 L-10,-4 M-50,6 L-10,12 M10,-20 L50,-26 M10,-4 L50,-10" stroke-width="2" opacity=".5"/></g>`,
 };
 
 /* ---------------- urso ---------------- */
 /** urso grande em pé. Cabeça em (0,-300), pés em y≈330. Braços à parte (braco + pata). */
-export function ursoSVG({ cor = '#7a4a2a', claro = '#b98a5e', expr = 'calmo', regata = false } = {}) {
+export function ursoSVG({ cor = '#7a4a2a', claro = '#b98a5e', expr = 'calmo', regata = false, pes = true } = {}) {
   const c = `stroke="${T}" stroke-width="5" stroke-linejoin="round"`;
   return `<g>
-    <ellipse cx="-90" cy="300" rx="70" ry="50" fill="${cor}" ${c}/><ellipse cx="90" cy="300" rx="70" ry="50" fill="${cor}" ${c}/>
+    ${pes ? `<ellipse cx="-90" cy="300" rx="70" ry="50" fill="${cor}" ${c}/><ellipse cx="90" cy="300" rx="70" ry="50" fill="${cor}" ${c}/>` : ''}
     <path d="M-190,60 C-210,-120 -130,-200 0,-200 C130,-200 210,-120 190,60 C180,220 120,300 0,300 C-120,300 -180,220 -190,60 Z" fill="${cor}" ${c}/>
     <ellipse cx="0" cy="80" rx="120" ry="160" fill="${claro}" ${c}/>
     ${regata ? `<path d="M-150,-120 C-150,40 -130,180 -110,220 L110,220 C130,180 150,40 150,-120 L90,-150 C70,-90 -70,-90 -90,-150 Z" fill="#c81d25" ${c}/>` : ''}
@@ -394,13 +468,15 @@ export function insercao(palco, cena, t0, t1, { tipo = 'pulso', cor = '#2b3a67',
   const c = `stroke="${T}" stroke-width="7" stroke-linejoin="round"`;
   let rel = null, cel = null;
   if (tipo === 'pulso') {
-    palco.grupo(zoom, {}, { filtro: 'boil', conteudo: `
+    // braço deslocado para o relógio cair no centro da tela
+    palco.grupo(zoom, { x: -290, y: 278 }, { filtro: 'boil', conteudo: `
       <path d="M-100,1300 L560,640 L860,940 L200,1600 Z" fill="${manga}" ${c}/>
       <path d="M560,640 L1240,-40 L1540,260 L860,940 Z" fill="${pele}" ${c}/>
       <path d="M560,640 L860,940" stroke="${T}" stroke-width="10"/>
       <path d="M1240,-40 C1300,-160 1500,-120 1560,40 C1600,160 1560,240 1540,260 Z" fill="${pele}" ${c}/>
-      <path d="M740,250 L1060,570 L1240,390 L920,70 Z" fill="#3a2a20" ${c}/>` });
-    rel = relogio(palco, zoom, { x: 990, y: 320, r: -45 }, { r: 210, aro: '#c9c3b5', fundo: '#f6efdc' });
+      <path d="M1020,168 L1156,32 L1480,356 L1344,492 Z" fill="#3a2a20" ${c}/>` });
+    // o braço vai da borda x+y=1200 até x+y=1800: o relógio fica no meio (x+y=1500), perto da mão, sobre a pulseira
+    rel = relogio(palco, zoom, { x: 960, y: 540, r: -45 }, { r: 172, aro: '#c9c3b5', fundo: '#f6efdc' });
   } else if (tipo === 'bolso') {
     palco.grupo(zoom, {}, { filtro: 'boil', conteudo: `
       <path d="M760,1300 C760,1000 800,860 900,820 L1100,820 C1200,860 1240,1000 1240,1300 Z" fill="${pele}" ${c}/>

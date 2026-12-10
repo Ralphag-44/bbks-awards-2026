@@ -4,7 +4,7 @@
    Hora: Labubu vê o relógio da parede e avisa a Lua. */
 import { COR } from '../../motor/palco.js';
 import { fundoBar, balcaoBar, cadeirasBar, mesaBar, luzBar, convidadosBar } from '../bar.js';
-import { braco, balao, reage, carimbo, OBJ, PELE, ROUPA } from '../kit.js';
+import { braco, balao, reage, carimbo, corpo, OBJ, PELE, ROUPA } from '../kit.js';
 
 const T = COR.tinta;
 
@@ -22,6 +22,8 @@ export default function prehevil({ palco, som }, { cena, q, ativ: [a0, a1], hora
   const { marina, cahara, bracos: bc } = convidadosBar(palco, mesa, 'mesa');
   const lua = palco.personagem('lua', mesa, { x: 742, y: 478, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
   const labubu = palco.personagem('labubu', mesa, { x: 1178, y: 478, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
+  corpo(palco, lua, 'lua', { pose: 'sentado', calca: '#2b2b33', sapato: '#1d1a18' });
+  corpo(palco, labubu, 'labubu', { pose: 'sentado', calca: '#4a4f5c', sapato: '#f6efdc' });
   lua.onda('y', 3, 4 * b); labubu.onda('y', 3, 4 * b, { fase: 2 });
   mesaBar(palco, mesa);
   const mL = { pele: PELE.lua, manga: ROUPA.lua }, mB = { pele: PELE.labubu, manga: ROUPA.labubu };
@@ -48,8 +50,8 @@ export default function prehevil({ palco, som }, { cena, q, ativ: [a0, a1], hora
   labubu.figura.amassa(tAs + 0.2, 0.08, 0.4);
   som.efeito('trombone', tAs + 0.2, { vol: 0.5 });
   // Marina dá um gole, Cahara bate a caneca na mesa e ri
-  bc.marina.vai(a0 + 6 * b, 0.4, { a1: -8, a2: -150 }, 'suave').vai(a0 + 7.5 * b, 0.4, { a1: -20, a2: -118 }, 'suave');
-  bc.cahara.vai(tAs + 0.25, 0.15, { a1: 30, a2: 160 }, 'sai').vai(tAs + 0.45, 0.12, { a1: 20, a2: 115 }, 'entra');
+  bc.marina.vai(a0 + 6 * b, 0.4, { a1: -8, a2: -150 }, 'suave').vai(a0 + 7.5 * b, 0.4, { a1: 15, a2: 100 }, 'suave');
+  bc.cahara.vai(tAs + 0.25, 0.15, { a1: -60, a2: -110 }, 'sai').vai(tAs + 0.45, 0.12, { a1: -15, a2: -100 }, 'entra');
   cahara.amassa(tAs + 0.55, 0.06, 0.3);
   som.efeito('bumbo', tAs + 0.57, { vol: 0.7 });
 

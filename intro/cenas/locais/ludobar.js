@@ -47,9 +47,9 @@ export default function ludobar({ palco, som }, { cena, q, ativ: [a0, a1], hora:
   neto.onda('y', 3, 4 * b);
   const rival = figurante(palco, G, { x: 1290, y: 520, s: 1.05 }, { chapeu: 'capuz', corChapeu: '#34495e', roupa: '#34495e', cabelo: 'cacheado', corCabelo: '#1d1a18', oculos: true, expr: 'bravo', pele: '#c98e64' });
   rival.onda('y', 3, 4 * b, { fase: 2 });
-  braco(palco, rival, { ombro: [90, 170], l1: 120, l2: 110, larg: 46, manga: '#34495e', pele: '#c98e64', a1: -10, a2: -125, pose: 'punho', objeto: OBJ.leque, tamMao: 0.9 });
+  braco(palco, rival, { ombro: [90, 170], l1: 120, l2: 110, larg: 46, manga: '#34495e', pele: '#c98e64', a1: -10, a2: -125, pose: 'punho', objeto: OBJ.versoMagic, tamMao: 0.9 });
   const pe = { pele: PELE.neto, manga: ROUPA.neto };
-  const leque = braco(palco, neto, { ...pe, ombro: [150, 560], a1: 20, a2: 115, pose: 'punho', esq: true, objeto: OBJ.leque, mangaAnte: 0.3 });
+  const leque = braco(palco, neto, { ...pe, ombro: [150, 560], a1: 20, a2: 115, pose: 'punho', esq: true, objeto: OBJ.lequeMagic, mangaAnte: 0.3 });
   const joga = braco(palco, neto, { ...pe, ombro: [450, 560], a1: -10, a2: -110, pose: 'aberta', mangaAnte: 0.3 });
 
   // mesa com tapete de jogo
@@ -64,9 +64,13 @@ export default function ludobar({ palco, som }, { cena, q, ativ: [a0, a1], hora:
     <g transform="translate(1660 900)"><path d="M0,-50 L44,-25 L44,25 L0,50 L-44,25 L-44,-25 Z" fill="#e63946"/><path d="M0,-50 L-26,14 L26,14 Z M-26,14 L0,50 M26,14 L0,50 M-44,-25 L-26,14 M44,-25 L26,14" fill="none" stroke-width="3"/>
       <text y="8" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="22" fill="#fff" stroke="none">20</text></g>
   </g>` });
-  // cartas na mesa (verso marrom genérico) e criaturas abertas
-  const cartaMesa = (x, y, cor, rot = 0) => palco.forma(G, `<rect x="-40" y="-56" width="80" height="112" rx="8" fill="#2b1a10"/><rect x="-34" y="-50" width="68" height="100" rx="6" fill="${cor}"/>
-    <rect x="-28" y="-44" width="56" height="44" fill="#f6efdc"/><path d="M-28,8 H28 M-28,22 H20 M-28,34 H24" stroke-width="2"/>`, { x, y, r: rot, sy: 0.6 });
+  // cartas de Magic na mesa: borda preta, moldura na cor do mana, arte, linha de tipo e caixa de texto
+  const ARTE = { '#3d9970': '#88b07a', '#c0392b': '#e8a05a', '#2e86ab': '#6a8caf', '#8e44ad': '#7d6a8c', '#f2c14e': '#f3e2a0' };
+  const cartaMesa = (x, y, cor, rot = 0) => palco.forma(G, `<rect x="-40" y="-56" width="80" height="112" rx="6" fill="#141210"/><rect x="-34" y="-50" width="68" height="100" rx="4" fill="${cor}" stroke="none"/>
+    <rect x="-29" y="-46" width="58" height="9" rx="2" fill="#efe6d2" stroke="none"/><rect x="-29" y="-35" width="58" height="38" fill="${ARTE[cor] || '#ccc'}" stroke-width="2"/>
+    <path d="M-29,-6 L-14,-22 L-4,-12 L10,-28 L29,-6 Z" fill="#00000030" stroke="none"/><rect x="-29" y="6" width="58" height="7" rx="1" fill="#efe6d2" stroke="none"/>
+    <rect x="-29" y="16" width="58" height="28" fill="#efe6d2" stroke="none"/><path d="M-24,23 H20 M-24,30 H16 M-24,37 H18" stroke="#8a8070" stroke-width="2"/>
+    <rect x="14" y="38" width="16" height="10" rx="2" fill="#efe6d2" stroke-width="1.5"/>`, { x, y, r: rot, sy: 0.6 });
   const minhas = [[560, 900, '#3d9970'], [660, 900, '#3d9970'], [760, 900, '#c0392b']].map(([x, y, cor]) => cartaMesa(x, y, cor));
   [[1160, 880, '#2e86ab'], [1260, 880, '#8e44ad']].forEach(([x, y, cor]) => cartaMesa(x, y, cor, 180));
   // Neto "vira" (tapa) as cartas e joga uma nova
@@ -91,7 +95,7 @@ export default function ludobar({ palco, som }, { cena, q, ativ: [a0, a1], hora:
     const l = palco.grupo(q, {}, { filtro: 'boil', conteudo: `<path d="M${x},-100 V120" stroke="${T}" stroke-width="4"/><path d="M${x - 70},170 C${x - 70},100 ${x + 70},100 ${x + 70},170 Z" fill="#e67e22" ${c}/>` });
     l.aplicaExtra = (e, t) => l.set('transform', `rotate(${(Math.sin(t * 1.1 + f) * 2).toFixed(2)} ${x} -100)`);
   });
-  const garconete = figurante(palco, q, { x: -200, y: 720, s: 0.62 }, { cabelo: 'coque', corCabelo: '#a8763e', roupa: '#3d9970', expr: 'sorri', bracos: 'segura', objeto: OBJ.copo('#f2c14e') });
+  const garconete = figurante(palco, q, { x: -200, y: 720, s: 0.62 }, { pernas: true, calca: '#1d1a18', cabelo: 'coque', corCabelo: '#a8763e', roupa: '#3d9970', expr: 'sorri', bracos: 'segura', objeto: OBJ.copo('#f2c14e') });
   garconete.vai(a0, 7.2, { x: 2150 }, 'linear').onda('y', 8, b / 2);
   [[160, 960, '#2e86ab', 'cacheado'], [380, 1000, '#f2c14e', 'longo'], [1560, 990, '#8e44ad', 'curto'], [1780, 960, '#c0392b', 'coque']].forEach(([x, y, roupa, cab], k) =>
     figurante(palco, q, { x, y, s: 0.9 }, { costas: true, roupa, cabelo: cab, corCabelo: ['#1d1a18', '#6b4a2e', '#3b2a20', '#a8763e'][k], bracos: k % 2 ? 'cima' : null, periodo: 2 * b }).onda('y', 3, 2, { fase: k }));

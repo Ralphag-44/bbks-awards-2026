@@ -108,7 +108,7 @@ export function corrida({ palco, som }, t0, t1) {
   const violao = `<g transform="translate(0 -60) rotate(-30)" stroke="${T}" stroke-width="4" stroke-linejoin="round"><rect x="-10" y="-160" width="20" height="120" fill="#5a3a20"/><path d="M0,-40 C-50,-40 -60,10 -40,30 C-70,60 -50,110 0,110 C50,110 70,60 40,30 C60,10 50,-40 0,-40 Z" fill="#d08a3e"/><circle cy="20" r="16" fill="#2b1a10"/></g>`;
   const grupos = [
     [['calvo', {}], ['wendel', { objeto: OBJ.celular }], ['pedro', { objeto: OBJ.taca('#e0245e') }], ['theo', { objeto: OBJ.cigarro }]],
-    [['thiago', { objeto: violao }], ['neto', { objeto: OBJ.leque }], ['lua', {}], ['labubu', { objeto: OBJ.leque }]],
+    [['thiago', { objeto: violao }], ['neto', { objeto: OBJ.lequeMagic }], ['lua', {}], ['labubu', { objeto: OBJ.leque }]],
     [['artur', {}], ['canto', { manga: PELE.canto }], ['urso', {}]],
   ];
   const dur = 2.6;

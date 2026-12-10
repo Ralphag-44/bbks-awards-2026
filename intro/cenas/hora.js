@@ -26,13 +26,13 @@ import { grade, corrida, chegada } from './locais/corrida.js';
 export const config = { bpm: 100, fps: 30, duracao: 96 };
 
 const LOCAIS = [
-  { nome: 'Revolução', monta: revolucao, legenda: 'Petrogrado, 1917', musica: 'marcha', hora: 1 },
-  { nome: 'Prehevil', monta: prehevil, legenda: 'PRHVL Bop, Prehevil', musica: 'jazz', hora: 1 },
-  { nome: 'Quarto', monta: quarto, legenda: 'O quarto do Thiago', musica: 'violao', hora: 1 },
-  { nome: 'Missa', monta: missa, legenda: 'Missa das sete', musica: 'orgao', hora: 2 },
+  { nome: 'Revolução', monta: revolucao, legenda: 'Leningrado', musica: 'marcha', hora: 1 },
+  { nome: 'Prehevil', monta: prehevil, legenda: 'Prehevil', musica: 'jazz', hora: 1 },
+  { nome: 'Quarto', monta: quarto, legenda: 'Benjamin Constant', musica: 'violao', hora: 1 },
+  { nome: 'Missa', monta: missa, legenda: 'Santa Igreja', musica: 'orgao', hora: 2 },
   { nome: 'Balada', monta: balada, legenda: 'A balada', musica: 'eletronica', hora: 1 },
-  { nome: 'Beco', monta: beco, legenda: 'Um beco qualquer', musica: 'lofi', hora: 1 },
-  { nome: 'Academia', monta: academia, legenda: 'Academia', musica: 'rock', hora: 1 },
+  { nome: 'Beco', monta: beco, legenda: 'Um beco em Porto Alegre', musica: 'lofi', hora: 1 },
+  { nome: 'Academia', monta: academia, legenda: 'Shopping Praça', musica: 'rock', hora: 1 },
   { nome: 'Ludobar', monta: ludobar, legenda: 'Ludobar', musica: 'taverna', hora: 1 },
 ];
 

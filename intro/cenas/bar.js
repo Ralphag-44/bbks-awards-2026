@@ -15,7 +15,7 @@
      C6–C8  placar e câmera chegando perto                                */
 import { W, H, COR, FONTE } from '../motor/palco.js';
 import { sorteio, ruido } from '../motor/tempo.js';
-import { braco, relogio, OBJ } from './kit.js';
+import { braco, relogio, corpo, OBJ } from './kit.js';
 import { npc, NPC } from './npcs.js';
 
 export const config = { bpm: 92, fps: 30, duracao: 21 };
@@ -44,6 +44,8 @@ export function montaBar(ctx, c0 = 0) {
   convidadosBar(palco, cena, 'mesa');
   const lua = palco.personagem('lua', cena, { x: 742, y: 478, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
   const labubu = palco.personagem('labubu', cena, { x: 1178, y: 478, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
+  corpo(palco, lua, 'lua', { pose: 'sentado', calca: '#2b2b33', sapato: '#1d1a18' });
+  corpo(palco, labubu, 'labubu', { pose: 'sentado', calca: '#4a4f5c', sapato: '#f6efdc' });
   lua.onda('y', 3, 4 * b, { fase: 0 });
   labubu.onda('y', 3, 4 * b, { fase: 2 });
   const chama = mesaBar(palco, cena);
@@ -209,14 +211,14 @@ export function fundoBar(palco, cena) {
       <rect x="-200" y="634" width="1490" height="22" fill="#26120b"/>
     </g>` });
 
-  /* ---------- letreiro neon "PRHVL BOP" (o clube de jazz de Prehevil) ---------- */
+  /* ---------- letreiro neon "PREHEVIL BAR" ---------- */
   const neon = palco.grupo(cena, {}, { conteudo: `
     <defs><filter id="barBrilho" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <g filter="url(#barBrilho)" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-50 -40)">
-      <text x="255" y="270" text-anchor="middle" font-family="${FONTE}" font-size="124" stroke="#6f80ff" stroke-width="10">PRHVL</text>
-      <text x="255" y="270" text-anchor="middle" font-family="${FONTE}" font-size="124" stroke="#f2f4ff" stroke-width="4">PRHVL</text>
-      <text x="300" y="372" text-anchor="middle" font-family="${FONTE}" font-size="96" stroke="#ff5fb8" stroke-width="9">BOP</text>
-      <text x="300" y="372" text-anchor="middle" font-family="${FONTE}" font-size="96" stroke="#ffe0f2" stroke-width="3.5">BOP</text>
+      <text x="270" y="262" text-anchor="middle" font-family="${FONTE}" font-size="92" stroke="#6f80ff" stroke-width="10">PREHEVIL</text>
+      <text x="270" y="262" text-anchor="middle" font-family="${FONTE}" font-size="92" stroke="#f2f4ff" stroke-width="4">PREHEVIL</text>
+      <text x="300" y="372" text-anchor="middle" font-family="${FONTE}" font-size="96" stroke="#ff5fb8" stroke-width="9">BAR</text>
+      <text x="300" y="372" text-anchor="middle" font-family="${FONTE}" font-size="96" stroke="#ffe0f2" stroke-width="3.5">BAR</text>
       <path d="M110,300 l50,0 l-25,32 z M135,332 v36 M117,368 h36" stroke="#34d1b8" stroke-width="5"/>
       <path d="M150,292 l14,-22" stroke="#34d1b8" stroke-width="4"/>
     </g>` });
@@ -304,12 +306,15 @@ export function balcaoBar(palco, cena) {
   </g>` });
 }
 
-/** as duas cadeiras de espaldar alto */
+/** cadeiras de espaldar alto, com assento e pernas (quem senta fica na frente) */
 export function cadeirasBar(palco, cena, xs = [742, 1178]) {
   const cadeira = (x) => `<g transform="translate(${x} 0)">
-    <path d="M-170,700 L-170,440 C-170,320 170,320 170,440 L170,700" fill="none" stroke="${TINTA}" stroke-width="30" stroke-linecap="round"/>
-    <path d="M-170,700 L-170,440 C-170,320 170,320 170,440 L170,700" fill="none" stroke="#6b3a22" stroke-width="20" stroke-linecap="round"/>
-    <path d="M-90,690 V400 M0,690 V372 M90,690 V400" stroke="#5a2e1b" stroke-width="14"/></g>`;
+    <path d="M-150,1190 L-160,920 M150,1190 L160,920" stroke="${TINTA}" stroke-width="26" stroke-linecap="round"/>
+    <path d="M-150,1190 L-160,920 M150,1190 L160,920" stroke="#5a2e1b" stroke-width="16" stroke-linecap="round"/>
+    <path d="M-170,930 L-170,440 C-170,320 170,320 170,440 L170,930" fill="none" stroke="${TINTA}" stroke-width="30" stroke-linecap="round"/>
+    <path d="M-170,930 L-170,440 C-170,320 170,320 170,440 L170,930" fill="none" stroke="#6b3a22" stroke-width="20" stroke-linecap="round"/>
+    <path d="M-90,900 V400 M0,900 V372 M90,900 V400" stroke="#5a2e1b" stroke-width="14"/>
+    <ellipse cx="0" cy="936" rx="186" ry="34" fill="#7a2233" stroke="${TINTA}" stroke-width="5"/></g>`;
   palco.grupo(cena, {}, { filtro: 'boil', conteudo: xs.map(cadeira).join('') });
 }
 
@@ -317,7 +322,7 @@ export function cadeirasBar(palco, cena, xs = [742, 1178]) {
 export function mesaBar(palco, cena) {
   /* ---------- mesa de jogo ---------- */
   palco.grupo(cena, {}, { filtro: 'boil', conteudo: `<g stroke="${TINTA}" stroke-width="5" stroke-linejoin="round">
-    <path d="M920,960 L900,1100 L1020,1100 L1000,960 Z" fill="#3a1d10"/>
+    <path d="M926,960 L910,1200 L1010,1200 L994,960 Z" fill="#3a1d10"/><ellipse cx="960" cy="1214" rx="150" ry="26" fill="#2a140a"/>
     <ellipse cx="960" cy="862" rx="566" ry="140" fill="#4a2414"/>
     <ellipse cx="960" cy="830" rx="566" ry="140" fill="#7a4228"/>
     <ellipse cx="960" cy="826" rx="486" ry="108" fill="#2f6b4a"/>
@@ -391,16 +396,17 @@ export function convidadosBar(palco, cena, onde, pos = {}) {
   }
   // bustos do tamanho da Lua e do Labubu, sentados nas pontas da mesa
   const marina = npc(palco, cena, 'marina', { x: 318, y: 478, s: 0.82, ...pos.marina });
-  marina.onda('y', 3, 2.3, { fase: 1 });
-  const bm = braco(palco, marina, { ombro: [450, 560], a1: -20, a2: -118, pose: 'punho', manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7, objeto: OBJ.taca('#7a1a2a') });
-  bm.onda('a2', 5, 2.3, { fase: 1 });
-  braco(palco, marina, { ombro: [150, 560], a1: 12, a2: 118, pose: 'aberta', esq: true, manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7 });
+  corpo(palco, marina, 'marina', { pose: 'sentado', roupa: NPC.marina.roupa, larg: [28, 572], cintura: [196, 404], saia: '#b5838d', sapato: '#3a2a2a', cinto: false });
+  // Marina: a taça apoiada na mesa (que fica à direita dela), o outro braço no colo
+  const bm = braco(palco, marina, { ombro: [450, 560], a1: 15, a2: 100, pose: 'punho', manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7, objeto: OBJ.taca('#7a1a2a') });
+  bm.onda('a2', 4, 2.3, { fase: 1 });
+  braco(palco, marina, { ombro: [150, 560], a1: -6, a2: 40, pose: 'aberta', esq: true, manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7 });
   const cahara = npc(palco, cena, 'cahara', { x: 1602, y: 478, s: 0.82, ...pos.cahara });
-  cahara.onda('y', 4, 1.9, { fase: 2.4 });
+  corpo(palco, cahara, 'cahara', { pose: 'sentado', roupa: '#9c6439', larg: [70, 530], cintura: [176, 424], calca: '#3a3330', sapato: '#2b2627' });
   const caneca = `<g transform="translate(0 -46)" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"><path d="M34,-30 C64,-30 64,20 34,20" fill="none" stroke-width="10"/><rect x="-34" y="-54" width="68" height="90" rx="6" fill="#a8641c"/><path d="M-36,-56 C-30,-74 30,-74 36,-56 Z" fill="#f6efdc"/><path d="M-20,-40 V20" stroke="#d9963a" stroke-width="6"/></g>`;
-  // braço de fora (pele) e antebraço de luva
-  const bc = braco(palco, cahara, { ombro: [150, 560], a1: 20, a2: 115, pose: 'punho', esq: true, larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva, objeto: caneca });
-  bc.onda('a2', 6, 1.9, { fase: 2.4 });
-  braco(palco, cahara, { ombro: [450, 560], a1: -12, a2: -118, pose: 'punho', larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva });
+  // Cahara: a caneca na mesa (à esquerda dele), o outro braço apoiado na perna
+  const bc = braco(palco, cahara, { ombro: [150, 560], a1: -15, a2: -100, pose: 'punho', esq: true, larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva, objeto: caneca });
+  bc.onda('a2', 4, 1.9, { fase: 2.4 });
+  braco(palco, cahara, { ombro: [450, 560], a1: 6, a2: -40, pose: 'punho', larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva });
   return { marina, cahara, bracos: { marina: bm, cahara: bc } };
 }
