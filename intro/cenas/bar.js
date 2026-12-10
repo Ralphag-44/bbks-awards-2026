@@ -40,12 +40,12 @@ export function montaBar(ctx, c0 = 0) {
   const { neon, lamps } = fundoBar(palco, cena);
   convidadosBar(palco, cena, 'fundo');
   balcaoBar(palco, cena);
-  cadeirasBar(palco, cena);
+  cadeirasBar(palco, cena, [318, 742, 1178, 1602]);
+  convidadosBar(palco, cena, 'mesa');
   const lua = palco.personagem('lua', cena, { x: 742, y: 478, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
   const labubu = palco.personagem('labubu', cena, { x: 1178, y: 478, s: 0.82 }, { cenario: false, moldura: null, faixa: false });
   lua.onda('y', 3, 4 * b, { fase: 0 });
   labubu.onda('y', 3, 4 * b, { fase: 2 });
-  convidadosBar(palco, cena, 'mesa');
   const chama = mesaBar(palco, cena);
 
   /* ---------- baralho ---------- */
@@ -375,7 +375,8 @@ export function luzBar(palco, cena, emissivos) {
 }
 
 /* ---------- convidados de Prehevil (Fear & Hunger, no traço da turma: cenas/npcs.js) ----------
-   Daan atrás do balcão secando um copo; Marina e Cahara nas pontas da mesa.
+   Daan atrás do balcão secando um copo; Marina e Cahara nas pontas da mesa,
+   do mesmo tamanho da Lua e do Labubu (chame 'mesa' antes deles, para ficarem atrás).
    pos muda onde cada um fica: { daan: {x,y,s}, marina: {...}, cahara: {...} } */
 export function convidadosBar(palco, cena, onde, pos = {}) {
   if (onde === 'fundo') {
@@ -388,15 +389,18 @@ export function convidadosBar(palco, cena, onde, pos = {}) {
     br2.onda('a1', 6, 0.5, { fase: 1 });
     return { daan };
   }
-  const marina = npc(palco, cena, 'marina', { x: 470, y: 600, s: 0.9, ...pos.marina });
+  // bustos do tamanho da Lua e do Labubu, sentados nas pontas da mesa
+  const marina = npc(palco, cena, 'marina', { x: 318, y: 478, s: 0.82, ...pos.marina });
   marina.onda('y', 3, 2.3, { fase: 1 });
-  const bm = braco(palco, marina, { ombro: [-92, 150], l1: 100, l2: 92, larg: 38, manga: NPC.marina.roupa, pele: NPC.marina.pele, a1: 25, a2: 115, pose: 'punho', esq: true, tamMao: 0.75, mangaAnte: 0.9, objeto: OBJ.taca('#7a1a2a') });
+  const bm = braco(palco, marina, { ombro: [450, 560], a1: -20, a2: -118, pose: 'punho', manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7, objeto: OBJ.taca('#7a1a2a') });
   bm.onda('a2', 5, 2.3, { fase: 1 });
-  const cahara = npc(palco, cena, 'cahara', { x: 1455, y: 590, s: 0.95, ...pos.cahara });
+  braco(palco, marina, { ombro: [150, 560], a1: 12, a2: 118, pose: 'aberta', esq: true, manga: NPC.marina.roupa, pele: NPC.marina.pele, mangaAnte: 0.7 });
+  const cahara = npc(palco, cena, 'cahara', { x: 1602, y: 478, s: 0.82, ...pos.cahara });
   cahara.onda('y', 4, 1.9, { fase: 2.4 });
   const caneca = `<g transform="translate(0 -46)" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"><path d="M34,-30 C64,-30 64,20 34,20" fill="none" stroke-width="10"/><rect x="-34" y="-54" width="68" height="90" rx="6" fill="#a8641c"/><path d="M-36,-56 C-30,-74 30,-74 36,-56 Z" fill="#f6efdc"/><path d="M-20,-40 V20" stroke="#d9963a" stroke-width="6"/></g>`;
-  const bc = braco(palco, cahara, { ombro: [-112, 160], l1: 110, l2: 100, larg: 48, manga: NPC.cahara.pele, pele: NPC.cahara.luva, a1: 30, a2: 110, pose: 'punho', esq: true, tamMao: 0.85, objeto: caneca });
+  // braço de fora (pele) e antebraço de luva
+  const bc = braco(palco, cahara, { ombro: [150, 560], a1: 20, a2: 115, pose: 'punho', esq: true, larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva, objeto: caneca });
   bc.onda('a2', 6, 1.9, { fase: 2.4 });
-  braco(palco, cahara, { ombro: [112, 160], l1: 110, l2: 100, larg: 48, manga: NPC.cahara.pele, pele: NPC.cahara.luva, a1: -25, a2: -100, pose: 'punho', tamMao: 0.85 });
+  braco(palco, cahara, { ombro: [450, 560], a1: -12, a2: -118, pose: 'punho', larg: 58, manga: NPC.cahara.pele, pele: NPC.cahara.luva });
   return { marina, cahara, bracos: { marina: bm, cahara: bc } };
 }

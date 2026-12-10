@@ -1,11 +1,12 @@
-/* LOCAL 7: academia cheia. No meio, Canto no supino, Artur ajudando e um urso
-   grande de regata fazendo rosca do lado. Esteiras, polia, gente se olhando no espelho.
-   Hora: Artur vê o relógio da parede e avisa; Canto solta a barra e o urso segura. */
+/* LOCAL 7: academia vazia, só a turma. Canto no supino, Artur em pé do lado
+   dele (contando as repetições) e o urso de regata fazendo agachamento com
+   uma barra enorme nas costas.
+   Hora: Artur vê o relógio da parede e avisa; Canto solta a barra no suporte
+   e o urso larga a barra dele no chão. */
 import { W, COR } from '../../motor/palco.js';
-import { braco, balao, figurante, reage, carimbo, ursoSVG, relogio, PELE, ROUPA } from '../kit.js';
+import { braco, balao, reage, carimbo, ursoSVG, relogio, PELE, ROUPA } from '../kit.js';
 
 const T = COR.tinta;
-const NS = 'http://www.w3.org/2000/svg';
 
 export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora: [h0, h1] }) {
   const b = 0.6;
@@ -32,27 +33,34 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
   ` });
   const rel = relogio(palco, q, { x: 1500, y: 90 }, { r: 60, aro: '#1d1a18' });
 
-  // esteiras com gente correndo (à esquerda)
-  [[220, '#e67e22', 'longo', '#a8763e'], [520, '#16a085', 'curto', '#1d1a18']].forEach(([x, roupa, cab, cc], k) => {
-    const f = figurante(palco, q, { x, y: 610, s: 0.52 }, { roupa, cabelo: cab, corCabelo: cc, expr: 'grita', pele: ['#f1d0bb', '#7a4e32'][k], bracos: 'danca', periodo: 0.3 });
-    f.onda('y', 10, 0.15, { fase: k });
+  // esteiras vazias à esquerda
+  [220, 520].forEach((x) => {
     palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}><path d="M${x - 140},840 L${x + 140},840 L${x + 120},760 L${x - 160},760 Z" fill="#3a3f4e"/><path d="M${x - 150},760 L${x + 130},760" stroke="#9aa0aa" stroke-width="10"/>
       <path d="M${x + 110},760 L${x + 130},560 L${x + 170},560" fill="none" stroke-width="12"/><rect x="${x + 110}" y="530" width="90" height="40" rx="6" fill="#1d1a18"/></g>` });
   });
-  // marombeiro se olhando no espelho, à direita
-  const mirror = figurante(palco, q, { x: 1730, y: 560, s: 0.55 }, { costas: true, cabelo: 'careca', pele: '#c98e64', roupa: '#c0392b', larg: 1.25, bracos: 'cima', periodo: 4 * b });
 
-  /* ---------- o supino, menor, no meio do salão ---------- */
+  /* ---------- o supino no meio, Artur do lado, urso agachando ---------- */
   const G = palco.grupo(q, { x: 960, y: 640, s: 0.62 }, { ancora: [960, 640] });
   const g2q = (x, y) => [960 + (x - 960) * 0.62, 640 + (y - 640) * 0.62];
-  const artur = palco.personagem('artur', G, { x: 900, y: 330, s: 0.78 }, { cenario: false, moldura: null, faixa: false });
-  artur.onda('y', 4, 4 * b);
+  // Artur em pé, do lado esquerdo do banco (corpo inteiro: calça e tênis embaixo do busto)
+  const AX = 400, AY = 430, AS = 0.8;
+  const arturPernas = palco.grupo(G, { x: AX, y: AY, s: AS }, { ancora: [300, 350], filtro: 'boil', conteudo: `<g ${c}>
+    <path d="M200,880 L190,1150 L262,1150 L290,900 Z M400,880 L410,1150 L338,1150 L310,900 Z" fill="#2b3a55"/>
+    <path d="M180,760 L420,760 L420,900 L180,900 Z" fill="#2b3a55"/><path d="M300,790 V900" stroke-width="3" opacity=".6"/>
+
+    <ellipse cx="216" cy="1160" rx="62" ry="26" fill="#f6efdc"/><ellipse cx="384" cy="1160" rx="62" ry="26" fill="#f6efdc"/></g>` });
+  const artur = palco.personagem('artur', G, { x: AX, y: AY, s: AS }, { cenario: false, moldura: null, faixa: false });
+  // cintura: continua a camiseta do busto até a calça (fica dentro do Artur, atrás dos braços)
+  palco.grupo(artur, {}, { filtro: 'boil', conteudo: `<path d="M84,640 L516,640 C512,720 470,790 436,812 L164,812 C130,790 88,720 84,640 Z" fill="${ROUPA.artur}"/>
+    <path d="M84,640 C88,720 130,790 164,812 L436,812 C470,790 512,720 516,640" fill="none" ${c}/><path d="M170,800 H430" stroke="${T}" stroke-width="7"/>` });
+  artur.onda('y', 4, 2 * b); arturPernas.onda('y', 4, 2 * b);
   const pA = { pele: PELE.artur, manga: ROUPA.artur };
-  const aE = braco(palco, artur, { ...pA, ombro: [150, 560], a1: 20, a2: 20, pose: 'aberta', esq: true, l1: 170, l2: 150 });
-  const aD = braco(palco, artur, { ...pA, ombro: [450, 560], a1: -20, a2: -20, pose: 'aberta', l1: 170, l2: 150 });
+  // punhos para cima, contando as repetições
+  const aE = braco(palco, artur, { ...pA, ombro: [150, 560], a1: -30, a2: -130, pose: 'punho', esq: true });
+  const aD = braco(palco, artur, { ...pA, ombro: [450, 560], a1: 30, a2: 130, pose: 'punho' });
   palco.grupo(G, {}, { filtro: 'boil', conteudo: `<g ${c}><path d="M700,760 L1220,760 L1260,980 L660,980 Z" fill="#7a2233"/><path d="M700,760 L1220,760" stroke="#a83a4a" stroke-width="10"/>
-    <path d="M620,520 L640,1000 M1300,520 L1280,1000" stroke-width="22"/><path d="M620,520 L640,1000 M1300,520 L1280,1000" stroke="#9aa0aa" stroke-width="12"/>
-    <path d="M600,540 h60 M1260,540 h60" stroke-width="16"/></g>` });
+    <path d="M620,410 L640,1000 M1300,410 L1280,1000" stroke-width="22"/><path d="M620,410 L640,1000 M1300,410 L1280,1000" stroke="#9aa0aa" stroke-width="12"/>
+    <path d="M600,430 h60 M1260,430 h60" stroke-width="16"/></g>` });
   const canto = palco.personagem('canto', G, { x: 960, y: 640, s: 0.9 }, { cenario: false, moldura: null, faixa: false });
   const pC = { pele: PELE.canto, manga: PELE.canto }; // regata: braço de fora
   const cE = braco(palco, canto, { ...pC, ombro: [140, 540], a1: -100, a2: -70, pose: 'punho', esq: true, larg: 60 });
@@ -75,15 +83,19 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
     return [ce.x + (lx - 300) * ce.s, ce.y + (ly - 350) * ce.s];
   };
   barra.aplicaExtra = (e, t) => { if (t < tSolta) { const [, y] = mao(t); barra.set('transform', `translate(960 ${(y - 40).toFixed(1)})`); } };
-  aE.onda('a1', 6, b); aD.onda('a1', 6, b, { fase: 2 });
+  aE.onda('a2', 18, b); aD.onda('a2', 18, b, { fase: Math.PI });
 
-  // o urso, de regata, fazendo rosca com um halter
-  const urso = palco.grupo(G, { x: 1560, y: 560, s: 0.85 }, { filtro: 'boil', conteudo: ursoSVG({ regata: true }) });
-  urso.onda('r', 2, 4 * b);
-  const halter = `<g transform="translate(0 -40) rotate(90)"><rect x="-70" y="-10" width="140" height="20" fill="#9aa0aa" stroke="${T}" stroke-width="4"/><rect x="-90" y="-40" width="34" height="80" rx="8" fill="#1d1a18" stroke="${T}" stroke-width="4"/><rect x="56" y="-40" width="34" height="80" rx="8" fill="#1d1a18" stroke="${T}" stroke-width="4"/></g>`;
-  const pataE = braco(palco, urso, { ombro: [-170, -120], l1: 170, l2: 160, larg: 90, manga: '#7a4a2a', pele: '#7a4a2a', mangaAnte: 1, a1: 10, a2: 140, pose: 'pata', esq: true, tamMao: 1.4, objeto: halter });
-  pataE.onda('a2', 22, 2 * b);
-  const pataD = braco(palco, urso, { ombro: [170, -120], l1: 170, l2: 160, larg: 90, manga: '#7a4a2a', pele: '#7a4a2a', mangaAnte: 1, a1: -15, a2: -20, pose: 'pata', tamMao: 1.4 });
+  // o urso, de regata, fazendo agachamento com uma barra enorme nas costas
+  const ursoG = palco.grupo(G, { x: 1600, y: 560, s: 0.85 });
+  const barraUrso = palco.grupo(ursoG, { y: -160 }, { filtro: 'boil', conteudo: `<g ${c}>
+    <rect x="-470" y="-14" width="940" height="28" rx="10" fill="#9aa0aa"/>
+    ${[-1, 1].map((l) => `<rect x="${l * 360 - 36}" y="-150" width="72" height="300" rx="14" fill="#1d1a18"/><rect x="${l * 425 - 26}" y="-120" width="52" height="240" rx="12" fill="#c0392b"/><rect x="${l * 300 - 9}" y="-46" width="18" height="92" fill="#3a3a40"/>`).join('')}</g>` });
+  const urso = palco.grupo(ursoG, {}, { filtro: 'boil', conteudo: ursoSVG({ regata: true, expr: 'bravo' }) });
+  const pata = (l) => braco(palco, ursoG, { ombro: [l * 170, -110], l1: 170, l2: 120, larg: 90, manga: '#7a4a2a', pele: '#7a4a2a', mangaAnte: 1, a1: l * 50, a2: l * 130, pose: 'pata', esq: l < 0, tamMao: 1.4 });
+  const pataE = pata(-1), pataD = pata(1);
+  // desce e sobe: o urso inteiro abaixa, com um leve "amassado"
+  ursoG.onda('y', 46, 4 * b, { fase: Math.PI / 2 });
+  urso.onda('sy', 0.04, 4 * b, { fase: Math.PI / 2 });
 
   // na frente: suporte de halteres, kettlebells, garrafinha e toalha
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}>
@@ -98,24 +110,30 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
   const ql = (x, y) => { const [qx, qy] = g2q(x, y); return [qx, qy]; };
   const tela = (t, x, y) => q.naTela(t, ...ql(x, y));
   // Artur: "MAIS UMA!" (depois que a câmera chega)
-  balao(palco, cena, 'MAIS UMA!', { ...tela(a0 + 4 * b, 720, 140) }, { tam: 54, cauda: [60, 70] }).estala(a0 + 4.5 * b, 0.3).vai(a0 + 10 * b, 0.2, { o: 0 }, 'linear');
+  balao(palco, cena, 'MAIS UMA!', { ...tela(a0 + 4 * b, 560, 120) }, { tam: 54, cauda: [60, 70] }).estala(a0 + 4.5 * b, 0.3).vai(a0 + 10 * b, 0.2, { o: 0 }, 'linear');
 
-  /* ---------- hora: Artur vê o relógio, avisa; o urso segura a barra ---------- */
+  /* ---------- hora: Artur vê o relógio e avisa; a barra cai no suporte, o urso larga a dele ---------- */
   q.foca(h0 + 0.1, 0.3, 1500, 90, 3.6, 'forte');
   som.efeito('chicote', h0 + 0.1, { vol: 0.4, dur: 0.3, tom: 1.3 });
   for (let k = 0; k < 2; k++) som.efeito('tique', h0 + 0.45 + k * b, { tom: 1.2 });
   const tV = h0 + 1.2;
   q.foca(tV, 0.25, 990, 560, 1.75, 'forte');
-  reage(palco, cena, artur, tV + 0.15, { ...tela(tV + 0.3, 1100, 40), som, s: 0.9 });
-  balao(palco, cena, 'CANTO! 19:58!', { ...tela(tV + 0.3, 720, 140) }, { tam: 54, cauda: [60, 70] }).estala(tV + 0.25, 0.3);
-  // Canto solta a barra
+  reage(palco, cena, artur, tV + 0.15, { ...tela(tV + 0.3, 400, 120), som, s: 0.9 });
+  aE.vai(tV + 0.15, 0.2, { a1: -150, a2: -30 }, 'sai'); aD.vai(tV + 0.15, 0.2, { a1: 150, a2: 30 }, 'sai');
+  balao(palco, cena, 'CANTO! 19:58!', { ...tela(tV + 0.3, 600, 120) }, { tam: 54, cauda: [60, 70] }).estala(tV + 0.25, 0.3);
+  // Canto solta a barra: ela cai no suporte do banco
   const [, yb] = mao(tSolta);
-  barra.poe(tSolta, { y: yb - 40 }).vai(tSolta, 0.25, { y: yb + 60, r: 4 }, 'entra');
+  barra.poe(tSolta, { y: yb - 40 }).vai(tSolta, 0.22, { y: 420, r: 2 }, 'quica');
+  som.efeito('impacto', tSolta + 0.2, { vol: 0.6 });
   cE.vai(tSolta, 0.2, { a1: -150, a2: -60 }, 'sai'); cD.vai(tSolta, 0.2, { a1: 150, a2: 60 }, 'sai');
   reage(palco, cena, canto, tSolta, { ...tela(tSolta + 0.1, 1180, 300), som, forte: true });
-  // a pata do urso pega a barra no ar
-  pataD.vai(tSolta + 0.05, 0.2, { a1: -60, a2: -80 }, 'sai');
-  barra.vai(tSolta + 0.25, 0.25, { y: yb - 160, x: 1100, r: -3 }, 'volta');
-  som.efeito('urso', tSolta + 0.25, { vol: 0.9 });
+  // o urso se assusta e larga a barra dele no chão: BUM
+  const tU = tSolta + 0.3;
+  ursoG.poe(tU, { y: 560 });
+  barraUrso.vai(tU, 0.3, { y: 330, r: -6 }, 'quica');
+  pataE.vai(tU, 0.2, { a1: -150, a2: -20 }, 'sai'); pataD.vai(tU, 0.2, { a1: 150, a2: 20 }, 'sai');
+  palco.tremor(tU + 0.28, 14, 0.4);
+  som.efeito('urso', tU, { vol: 0.9 });
+  som.efeito('impacto', tU + 0.28, { vol: 1 });
   carimbo(palco, cena, tSolta + 0.35, { x: 400, y: 960 });
 }
