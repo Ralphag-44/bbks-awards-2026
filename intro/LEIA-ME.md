@@ -8,6 +8,7 @@ Tudo aqui é HTML/SVG desenhado em código, com som sintetizado. Para rodar, só
 node intro/ferramentas/servir.mjs                  # estúdio em http://localhost:5173/
 #   abertura:      http://localhost:5173/
 #   cena do bar:   http://localhost:5173/?roteiro=cenas/bar
+#   está na hora:  http://localhost:5173/?roteiro=cenas/hora
 
 node intro/ferramentas/renderizar.mjs --previa     # vídeo 960×540 rápido, para conferir
 node intro/ferramentas/renderizar.mjs              # vídeo final 1920×1080 com som → intro/saida/
@@ -40,7 +41,10 @@ Ao salvar qualquer arquivo de `intro/`, a página recarrega sozinha no mesmo pon
 | `preinfo/` | o pacote original das caricaturas (fora do git: pesado e com fotos pessoais) |
 | `gerado/personagens.js` | as 11 caricaturas separadas em cenário, figura e faixa, com ids sem conflito (gerado pelo `preparar.mjs`) |
 | `roteiro.js` | **a abertura**: o único arquivo a editar para mudar a animação |
-| `cenas/bar.js` | cena: Lua × Labubu jogando baralho num bar de jazz |
+| `cenas/bar.js` | cena: Lua × Labubu jogando baralho no bar de Prehevil (com Marina, Cahara e Daan). As peças do bar são exportadas para reaproveitar |
+| `cenas/hora.js` | **"Está na hora"** (96 s, 100 BPM): 8 lugares, cada um vê a hora, todos correm para a premiação |
+| `cenas/locais/` | um arquivo por lugar (`revolucao prehevil quarto missa balada beco academia ludobar`) e o final (`corrida.js`: grade, corrida, chegada) |
+| `cenas/kit.js` | braços com mãos, figurantes, multidão, relógios, celular, balões, susto, legenda, bandeira, urso, corredor, close do relógio (`insercao`), câmera própria de cada cena (`quadro`) |
 | `motor/tempo.js` | linha do tempo, atores, curvas de movimento (`suave`, `volta`, `elastico`, `quica`, `forte`…) |
 | `motor/palco.js` | palco 1920×1080: personagens, textos, faixas, mural, fundos, confete, câmera |
 | `motor/transicoes.js` | transições: `tinta`, `iris`, `rasgo`, `chicote`, `tiras`, `flash` |
@@ -94,8 +98,8 @@ As propriedades são `x`, `y`, `s` (escala), `sx` e `sy`, `r` (giro em graus) e 
 
 | Tipo | Nomes |
 |---|---|
-| efeitos | `chicote splash pop tique papel iris impacto prato tambor sino fanfarra subida carta virar trombone murmurio` |
-| tipos de trilha | `rufar intro groove pausa final jazz` |
+| efeitos | `chicote splash pop tique papel iris impacto prato tambor sino fanfarra subida carta virar trombone murmurio viva vibra notif boing porta urso` |
+| tipos de trilha | `rufar intro groove pausa final jazz marcha violao orgao eletronica lofi rock taverna tensao` |
 
 ## Regras de consistência visual (o motor já aplica)
 
@@ -103,7 +107,8 @@ As propriedades são `x`, `y`, `s` (escala), `sx` e `sy`, `r` (giro em graus) e 
 - **Uma só textura de papel e uma vinheta** por cima do quadro inteiro, iguais em toda cena.
 - **Uma só fonte** (Gochi Hand), contorno preto `#222` e a paleta de `COR` em `motor/palco.js`. A faixa laranja `#f4a261` é a das caricaturas.
 - **O tempo vem do roteiro, não do relógio:** o estúdio e o vídeo final saem quadro a quadro idênticos.
-- Decisões do pacote original que continuam valendo: **sem mãos**, **sem marcas** em roupas e objetos, Labubu com os dois piercings, um de cada lado, e cara emburrada.
+- **Mãos liberadas** (só nas cenas novas, pelo `braco` do kit). Ângulos: 0 = para baixo, 90 = para a direita da tela, 180 = para cima; para o braço do lado esquerdo da tela ir para fora, use ângulos negativos.
+- Decisões do pacote original que continuam valendo: **sem marcas** em roupas e objetos, Labubu com os dois piercings, um de cada lado, e cara emburrada.
 
 ## Pendências
 

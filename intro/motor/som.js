@@ -154,6 +154,85 @@ export const SONS = {
     liga(osc(ctx, 'square', hz(nota), w, dur + 0.1), filtro(ctx, 'lowpass', 2400), ganho(ctx, w, 0.05 * vol, 0.006, dur * 0.8), out);
   },
 
+  /* timbres das cenas "Está na hora" */
+  pluck(ctx, out, w, { vol = 1, nota = 60, dur = 0.8 }) { // corda dedilhada (violão)
+    const f = filtro(ctx, 'lowpass', 3200, 0.8);
+    f.frequency.setValueAtTime(3200, w); f.frequency.exponentialRampToValueAtTime(700, w + dur * 0.6);
+    liga(osc(ctx, 'sawtooth', hz(nota), w, dur), f, ganho(ctx, w, 0.13 * vol, 0.003, dur), out);
+    liga(osc(ctx, 'triangle', hz(nota), w, dur), ganho(ctx, w, 0.12 * vol, 0.003, dur * 0.8), out);
+  },
+  orgao(ctx, out, w, { vol = 1, notas = [60, 64, 67], dur = 2 }) {
+    const g = ganho(ctx, w, 0.05 * vol, 0.08, 0.4, dur - 0.1);
+    liga(filtro(ctx, 'lowpass', 2800), g, out);
+    for (const n of notas) for (const [m, a] of [[0.5, 0.6], [1, 1], [2, 0.5], [3, 0.25], [4, 0.2]]) {
+      const o = osc(ctx, 'sine', hz(n) * m, w, dur + 0.5), og = ctx.createGain(); og.gain.value = a; o.connect(og); og.connect(g);
+    }
+  },
+  coro(ctx, out, w, { vol = 1, notas = [60, 64, 67], dur = 2 }) { // "aaah" de coral: serras num filtro de vogal
+    const g = ganho(ctx, w, 0.05 * vol, dur * 0.3, dur * 0.4, dur * 0.3);
+    const f1 = filtro(ctx, 'bandpass', 800, 5), f2 = filtro(ctx, 'bandpass', 1150, 6);
+    f1.connect(g); f2.connect(g); g.connect(out);
+    for (const n of notas) for (const det of [-14, 0, 13]) { const o = osc(ctx, 'sawtooth', hz(n), w, dur + 0.3); o.detune.value = det; o.connect(f1); o.connect(f2); }
+  },
+  supersaw(ctx, out, w, { vol = 1, notas = [60, 64, 67], dur = 0.25 }) {
+    const f = filtro(ctx, 'lowpass', 4000, 1);
+    liga(f, ganho(ctx, w, 0.05 * vol, 0.005, dur), out);
+    for (const n of notas) for (const det of [-25, -10, 0, 10, 25]) { const o = osc(ctx, 'sawtooth', hz(n), w, dur + 0.2); o.detune.value = det; o.connect(f); }
+  },
+  chiado(ctx, out, w, { vol = 1, dur = 2 }) { // chiado de vinil
+    const r = sorteio(Math.round(w * 50));
+    liga(ruido(ctx, w, dur, 0.3), filtro(ctx, 'bandpass', 4000, 0.5), ganho(ctx, w, 0.025 * vol, 0.1, 0.1, dur - 0.2), out);
+    for (let t = 0; t < dur; t += 0.05 + r() * 0.25) liga(ruido(ctx, w + t, 0.01, r()), filtro(ctx, 'highpass', 2000), ganho(ctx, w + t, 0.12 * vol * r(), 0.001, 0.008), out);
+  },
+  guitarra(ctx, out, w, { vol = 1, nota = 40, dur = 0.4 }) { // power chord distorcido
+    const ws = ctx.createWaveShaper(), k = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; k[i] = Math.tanh(x * 6); }
+    ws.curve = k;
+    const g0 = ctx.createGain(); g0.gain.value = 0.5;
+    liga(g0, ws, filtro(ctx, 'lowpass', 2600, 1), ganho(ctx, w, 0.14 * vol, 0.004, dur * 0.4, dur * 0.6), out);
+    for (const m of [0, 7, 12]) for (const det of [-8, 8]) { const o = osc(ctx, 'sawtooth', hz(nota + m), w, dur + 0.1); o.detune.value = det; o.connect(g0); }
+  },
+  chip(ctx, out, w, { vol = 1, nota = 72, dur = 0.12 }) { // 8 bits
+    liga(osc(ctx, 'square', hz(nota), w, dur), ganho(ctx, w, 0.06 * vol, 0.002, dur * 0.4, dur * 0.5), out);
+  },
+  zumbido(ctx, out, w, { vol = 1, nota = 33, dur = 4 }) { // drone grave de tensão
+    const f = filtro(ctx, 'lowpass', 300, 2);
+    liga(f, ganho(ctx, w, 0.18 * vol, dur * 0.4, dur * 0.3, dur * 0.3), out);
+    for (const det of [-10, 0, 9]) { const o = osc(ctx, 'sawtooth', hz(nota), w, dur + 0.2); o.detune.value = det; o.connect(f); }
+  },
+  viva(ctx, out, w, { vol = 1, dur = 1.5 }) { // multidão gritando
+    const r = sorteio(Math.round(w * 33));
+    for (let i = 0; i < 14; i++) {
+      const t = w + r() * 0.3, d = dur * (0.6 + r() * 0.4), f = 500 + r() * 600;
+      const o = osc(ctx, 'sawtooth', 160 + r() * 140, t, d); o.frequency.linearRampToValueAtTime(220 + r() * 160, t + d);
+      liga(o, filtro(ctx, 'bandpass', f, 3), ganho(ctx, t, 0.03 * vol, 0.08, d * 0.6, d * 0.3), out);
+    }
+    liga(ruido(ctx, w, dur, 0.1), filtro(ctx, 'bandpass', 900, 0.8), ganho(ctx, w, 0.1 * vol, 0.1, dur * 0.6, dur * 0.3), out);
+  },
+  vibra(ctx, out, w, { vol = 1, dur = 0.9 }) { // celular vibrando
+    for (let t = 0; t < dur; t += 0.45) liga(osc(ctx, 'square', 150, w + t, 0.3), filtro(ctx, 'lowpass', 400), ganho(ctx, w + t, 0.2 * vol, 0.01, 0.05, 0.25), out);
+  },
+  notif(ctx, out, w, { vol = 1 }) { // "plim" de notificação
+    liga(osc(ctx, 'sine', 1318, w, 0.3), ganho(ctx, w, 0.25 * vol, 0.002, 0.25), out);
+    liga(osc(ctx, 'sine', 1760, w + 0.08, 0.35), ganho(ctx, w + 0.08, 0.22 * vol, 0.002, 0.3), out);
+  },
+  boing(ctx, out, w, { vol = 1 }) { // corda arrebentando
+    const o = osc(ctx, 'triangle', 330, w, 0.8); o.frequency.exponentialRampToValueAtTime(90, w + 0.6);
+    const l = osc(ctx, 'sine', 18, w, 0.8), lg = ctx.createGain(); lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency);
+    liga(o, ganho(ctx, w, 0.4 * vol, 0.003, 0.75), out);
+  },
+  porta(ctx, out, w, { vol = 1 }) { // porta batendo
+    liga(osc(ctx, 'sine', 90, w, 0.5), ganho(ctx, w, 1 * vol, 0.002, 0.45), out);
+    liga(ruido(ctx, w, 0.25, 0.4), filtro(ctx, 'lowpass', 900), ganho(ctx, w, 0.7 * vol, 0.001, 0.22), out);
+  },
+  urso(ctx, out, w, { vol = 1 }) { // rosnado
+    const o = osc(ctx, 'sawtooth', 70, w, 1.1); o.frequency.linearRampToValueAtTime(55, w + 1);
+    const l = osc(ctx, 'sine', 23, w, 1.1), lg = ctx.createGain(); lg.gain.value = 0.5;
+    const g = ganho(ctx, w, 0.35 * vol, 0.08, 0.5, 0.5); l.connect(lg); lg.connect(g.gain);
+    liga(o, filtro(ctx, 'lowpass', 500, 3), g, out);
+    liga(ruido(ctx, w, 1.1, 0.7), filtro(ctx, 'bandpass', 350, 2), ganho(ctx, w, 0.2 * vol, 0.1, 0.8), out);
+  },
+
   /* baralho */
   carta(ctx, out, w, { vol = 1, dur = 0.22 }) { // carta deslizando no feltro e batendo
     const f = filtro(ctx, 'bandpass', 2600, 0.9);
@@ -217,6 +296,9 @@ const PROG = [
   { baixo: 36, acorde: [60, 64, 67] }, { baixo: 43, acorde: [59, 62, 67] },
   { baixo: 45, acorde: [57, 60, 64] }, { baixo: 41, acorde: [57, 60, 65] },
 ];
+const MENOR = [ // Am, Dm, E, Am
+  { acorde: [57, 60, 64], baixo: 33 }, { acorde: [57, 62, 65], baixo: 38 }, { acorde: [56, 59, 64], baixo: 40 }, { acorde: [57, 60, 64], baixo: 33 },
+];
 const JAZZ = [ // Gm7, C7, Fmaj7, Dm7: acorde e linha de baixo andando (uma nota por batida)
   { acorde: [58, 62, 65, 69], anda: [43, 46, 50, 47] },
   { acorde: [58, 64, 67, 69], anda: [36, 40, 43, 40] },
@@ -265,6 +347,56 @@ export function compor(linha, plano, { tom = 0 } = {}) {
         J.anda.forEach((m, i) => n('contrabaixo', b + i, { nota: m + tom, dur: 0.55 }));
         n('rhodes', b, { notas: tr(J.acorde), dur: 1.4 });
         n('rhodes', b + 2 + sw, { notas: tr(J.acorde), dur: 0.9, vol: 0.8 });
+      }
+      if (sec.tipo === 'marcha') { // marcha em lá menor: caixa de rufo, bumbo nos tempos, metais
+        const M = MENOR[c % 4];
+        for (const x of [0, 2]) n('bumbo', b + x, { vol: 0.9 });
+        for (const x of [1, 3]) n('prato', b + x, { dur: 0.25, vol: 0.4 });
+        [0, 0.5, 0.75, 1, 1.5, 2, 2.5, 2.75, 3, 3.25, 3.5, 3.75].forEach((x) => n('caixa', b + x, { vol: x % 1 ? 0.45 : 0.75 }));
+        n('fanfarra', b, { notas: tr(M.acorde), dur: 0.5, vol: 0.8 });
+        n('fanfarra', b + 2, { notas: tr(M.acorde.map((m) => m + 12)), dur: 0.9, vol: 0.7 });
+        n('baixo', b, { nota: M.baixo + tom, dur: 0.5 }); n('baixo', b + 2, { nota: M.baixo + 7 + tom, dur: 0.5 });
+      }
+      if (sec.tipo === 'violao') { // dedilhado e batida de violão
+        const a = ch.acorde.map((m) => m - 12 + tom);
+        [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach((x, i) => {
+          const desce = i % 2 === 0;
+          [ch.baixo + 12 + tom, ...a, a[0] + 12].forEach((m, k) => n('pluck', b + x + (desce ? k : 4 - k) * 0.012, { nota: m, dur: 0.9, vol: i % 4 === 0 ? 1 : 0.6 }));
+        });
+      }
+      if (sec.tipo === 'orgao') {
+        n('orgao', b, { notas: tr([ch.baixo, ...ch.acorde]), dur: 4 * dB });
+        n('coro', b, { notas: tr(ch.acorde.map((m) => m + 12)), dur: 4 * dB, vol: 0.8 });
+      }
+      if (sec.tipo === 'eletronica') { // bate-estaca
+        for (let i = 0; i < 4; i++) { n('bumbo', b + i, { vol: 1.1 }); n('chimbal', b + i + 0.5, { aberto: true, vol: 0.7 }); n('baixo', b + i + 0.5, { nota: ch.baixo + 12 + tom, dur: 0.2 }); }
+        for (const x of [1, 3]) n('palma', b + x);
+        for (const x of [0, 0.75, 1.5, 2.5, 3]) n('supersaw', b + x, { notas: tr(ch.acorde.map((m) => m + 12)), dur: 0.22 });
+      }
+      if (sec.tipo === 'lofi') {
+        n('chiado', b, { dur: 4 * dB });
+        for (const x of [0, 1.75, 2.5]) n('bumbo', b + x, { vol: 0.6 });
+        for (const x of [1, 3]) n('caixa', b + x + 0.04, { vol: 0.4 });
+        for (let i = 0; i < 8; i++) n('chimbal', b + i / 2 + (i % 2 ? 0.06 : 0), { vol: 0.35 });
+        n('rhodes', b, { notas: tr(ch.acorde.map((m) => m - 1)), dur: 1.8 }); n('rhodes', b + 2.5, { notas: tr(ch.acorde.map((m) => m - 1)), dur: 1.2, vol: 0.7 });
+        n('contrabaixo', b, { nota: ch.baixo - 1 + tom, dur: 1 });
+      }
+      if (sec.tipo === 'rock') {
+        for (const x of [0, 0.5, 2, 2.5]) n('bumbo', b + x);
+        for (const x of [1, 3]) n('caixa', b + x, { vol: 1.1 });
+        for (let i = 0; i < 8; i++) { n('chimbal', b + i / 2, { vol: 0.6 }); n('guitarra', b + i / 2, { nota: ch.baixo - 12 + 12 + tom, dur: 0.28, vol: i % 2 ? 0.8 : 1 }); }
+        if (k === 0) n('prato', b, { dur: 1.5, vol: 0.6 });
+      }
+      if (sec.tipo === 'taverna') { // 8 bits de jogo de aventura
+        const a = ch.acorde.map((m) => m + 12 + tom);
+        for (let i = 0; i < 16; i++) n('chip', b + i / 4, { nota: a[i % 3] + (i % 6 === 5 ? 12 : 0), dur: 0.1 });
+        for (let i = 0; i < 4; i++) n('melodia', b + i, { nota: ch.baixo + 12 + tom, dur: 0.3, vol: 0.6 });
+        for (const x of [0, 2]) n('bumbo', b + x, { vol: 0.6 });
+      }
+      if (sec.tipo === 'tensao') { // relógio correndo
+        if (k === 0) n('zumbido', b, { dur: sec.compassos * 4 * dB, vol: 0.8 });
+        for (let i = 0; i < 4; i++) n('tique', b + i, { tom: i % 2 ? 0.8 : 1, vol: 0.7 });
+        n('bumbo', b, { vol: 0.5 });
       }
       if (sec.tipo === 'final') {
         if (k === 0) {
