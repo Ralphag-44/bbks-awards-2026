@@ -255,6 +255,70 @@ export const SONS = {
     liga(ruido(ctx, w, 1.1, 0.7), filtro(ctx, 'bandpass', 350, 2), ganho(ctx, w, 0.2 * vol, 0.1, 0.8), out);
   },
 
+  /* ambientes e ruídos de lugar */
+  sinoIgreja(ctx, out, w, { vol = 1, nota = 52, badaladas = 2, intervalo = 1.1 }) { // badalada grave de campanário, cauda longa
+    for (let k = 0; k < badaladas; k++) {
+      const t = w + k * intervalo;
+      for (const [m, a, d] of [[0.5, 0.35, 4.5], [1, 0.4, 3.8], [1.19, 0.18, 2.6], [1.5, 0.12, 2.2], [2, 0.16, 2.4], [2.74, 0.08, 1.4], [3.76, 0.05, 1]]) {
+        liga(osc(ctx, 'sine', hz(nota) * m, t, d), ganho(ctx, t, a * vol * 0.6, 0.004, d), out);
+      }
+      liga(ruido(ctx, t, 0.08, k * 0.3), filtro(ctx, 'bandpass', 1800, 2), ganho(ctx, t, 0.12 * vol, 0.002, 0.07), out);
+    }
+  },
+  protesto(ctx, out, w, { vol = 1, dur = 4 }) { // multidão de ato: rumor contínuo + gritos de palavra de ordem no compasso
+    const r = sorteio(Math.round(w * 17) + 3);
+    liga(ruido(ctx, w, dur, 0.3), filtro(ctx, 'bandpass', 700, 0.6), ganho(ctx, w, 0.13 * vol, 0.3, 0.5, dur - 0.8), out);
+    for (let t = 0; t < dur - 0.3; t += 0.6) { // "ô-ô" de multidão em cada batida
+      const forte = Math.round(t / 0.6) % 2 === 0;
+      for (let i = 0; i < 9; i++) {
+        const tt = w + t + r() * 0.05, d = 0.28 + r() * 0.1;
+        const o = osc(ctx, 'sawtooth', (forte ? 200 : 170) + r() * 90, tt, d);
+        liga(o, filtro(ctx, 'bandpass', 650 + r() * 400, 4), ganho(ctx, tt, 0.022 * vol, 0.04, d * 0.8), out);
+      }
+    }
+  },
+  transito(ctx, out, w, { vol = 1, dur = 4 }) { // cidade ao longe: zumbido grave e um carro passando
+    liga(ruido(ctx, w, dur, 0.6), filtro(ctx, 'lowpass', 260), ganho(ctx, w, 0.22 * vol, 0.4, 0.6, dur - 1), out);
+    const f = filtro(ctx, 'bandpass', 400, 1.2);
+    f.frequency.setValueAtTime(320, w + 0.6); f.frequency.linearRampToValueAtTime(900, w + 1.4); f.frequency.linearRampToValueAtTime(380, w + 2.4);
+    liga(ruido(ctx, w + 0.6, 1.9, 0.9), f, ganho(ctx, w + 0.6, 0.3 * vol, 0.8, 1.0), out);
+  },
+  sirene(ctx, out, w, { vol = 1, dur = 3 }) { // sirene de polícia bem longe
+    const o = osc(ctx, 'triangle', 700, w, dur);
+    for (let t = 0; t < dur; t += 0.9) { o.frequency.linearRampToValueAtTime(950, w + t + 0.45); o.frequency.linearRampToValueAtTime(700, w + t + 0.9); }
+    liga(o, filtro(ctx, 'lowpass', 1200), ganho(ctx, w, 0.05 * vol, 0.6, 0.8, dur - 1.4), out);
+  },
+  miau(ctx, out, w, { vol = 1 }) {
+    const o = osc(ctx, 'sawtooth', 520, w, 0.6); o.frequency.linearRampToValueAtTime(760, w + 0.2); o.frequency.linearRampToValueAtTime(480, w + 0.55);
+    const f = filtro(ctx, 'bandpass', 1100, 3); f.frequency.linearRampToValueAtTime(1600, w + 0.2); f.frequency.linearRampToValueAtTime(900, w + 0.55);
+    liga(o, f, ganho(ctx, w, 0.16 * vol, 0.06, 0.5), out);
+  },
+  pesos(ctx, out, w, { vol = 1 }) { // anilhas batendo (metal)
+    for (const [m, a, d] of [[1, 0.25, 0.5], [2.4, 0.15, 0.35], [3.9, 0.1, 0.25], [5.3, 0.06, 0.18]]) liga(osc(ctx, 'square', 310 * m, w, d), filtro(ctx, 'bandpass', 310 * m, 6), ganho(ctx, w, a * vol, 0.001, d), out);
+    liga(ruido(ctx, w, 0.1, 0.2), filtro(ctx, 'highpass', 2000), ganho(ctx, w, 0.2 * vol, 0.001, 0.08), out);
+  },
+  aviso(ctx, out, w, { vol = 1 }) { // "plim-plom" do alto-falante do aeroporto
+    [[76, 0], [72, 0.38], [67, 0.76]].forEach(([n, d]) => liga(osc(ctx, 'sine', hz(n), w + d, 1.1), ganho(ctx, w + d, 0.22 * vol, 0.01, 1.0), out));
+  },
+  copos(ctx, out, w, { vol = 1 }) { // tim-tim de copos
+    [[0, 2900], [0.07, 3400]].forEach(([d, f]) => { for (const m of [1, 2.3]) liga(osc(ctx, 'sine', f * m, w + d, 0.6), ganho(ctx, w + d, 0.08 * vol / m, 0.001, 0.55), out); });
+  },
+  buzina(ctx, out, w, { vol = 1, ruim = false }) { // buzina (a da lata-velha engasga)
+    const partes = ruim ? [[0, 0.12], [0.18, 0.08], [0.32, 0.4]] : [[0, 0.4]];
+    partes.forEach(([d, dur]) => [370, 440].forEach((f) => { const o = osc(ctx, 'sawtooth', ruim ? f * 0.8 : f, w + d, dur); if (ruim) o.frequency.linearRampToValueAtTime(f * 0.7, w + d + dur); liga(o, filtro(ctx, 'lowpass', 1400), ganho(ctx, w + d, 0.12 * vol, 0.01, 0.05, dur), out); }));
+  },
+  vento(ctx, out, w, { vol = 1, dur = 0.8 }) { // rajada de vento passando
+    const f = filtro(ctx, 'bandpass', 400, 1.5);
+    f.frequency.setValueAtTime(300, w); f.frequency.exponentialRampToValueAtTime(2200, w + dur * 0.5); f.frequency.exponentialRampToValueAtTime(500, w + dur);
+    liga(ruido(ctx, w, dur, 1.1), f, ganho(ctx, w, 0.6 * vol, dur * 0.4, dur * 0.6), out);
+  },
+  brilho(ctx, out, w, { vol = 1, notas = [84, 88, 91, 96, 100] }) { // arpejo cintilante (arco-íris, mágica)
+    notas.forEach((n, k) => liga(osc(ctx, 'sine', hz(n), w + k * 0.06, 0.6), ganho(ctx, w + k * 0.06, 0.1 * vol, 0.005, 0.55), out));
+  },
+  passos(ctx, out, w, { vol = 1, n = 4, intervalo = 0.15 }) { // passos rápidos
+    for (let k = 0; k < n; k++) liga(ruido(ctx, w + k * intervalo, 0.06, k * 0.13), filtro(ctx, 'lowpass', 600), ganho(ctx, w + k * intervalo, 0.35 * vol, 0.002, 0.06), out);
+  },
+
   /* baralho */
   carta(ctx, out, w, { vol = 1, dur = 0.22 }) { // carta deslizando no feltro e batendo
     const f = filtro(ctx, 'bandpass', 2600, 0.9);

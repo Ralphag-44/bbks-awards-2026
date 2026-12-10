@@ -71,7 +71,7 @@ export default function beco({ palco, som }, { cena, q, ativ: [a0, a1], hora: [h
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<ellipse cx="300" cy="1050" rx="80" ry="20" fill="#1d1a18" stroke="${T}" stroke-width="4"/>` });
   // rato atravessando
   const rato = palco.grupo(q, { x: -100, y: 850 }, { filtro: 'boil', conteudo: `<g stroke="${T}" stroke-width="3"><path d="M30,0 C60,-4 90,10 110,-10" fill="none" stroke="#7a6a6a" stroke-width="5"/><ellipse cx="0" cy="-12" rx="34" ry="18" fill="#7a6a6a"/><circle cx="-30" cy="-22" r="10" fill="#9a8a8a"/><circle cx="-34" cy="-14" r="3" fill="${T}"/></g>` });
-  rato.poe(a0 + 2, { x: 2050 }).vai(a0 + 2, 2.2, { x: -150 }, 'linear');
+  rato.poe(a0 + 0.6, { x: 2050 }).vai(a0 + 0.6, 1.8, { x: -150 }, 'linear');
   rato.onda('y', 4, 0.12);
 
   /* Theo e os amigos, em roda */
@@ -82,8 +82,8 @@ export default function beco({ palco, som }, { cena, q, ativ: [a0, a1], hora: [h
     [1640, 1050 - 740 * 0.64, 0.64, { pernas: true, calca: '#2b3a55', cabelo: 'cacheado', corCabelo: '#1d1a18', roupa: '#8e44ad', expr: 'sorri', pele: '#a8714a', oculos: true, bracos: 'segura', objeto: OBJ.cigarro }],
   ].map(([x, y, sc, op], k) => { const f = figurante(palco, q, { x, y, s: sc }, { ...op, fase: k }); return f; });
   // risada geral no meio
-  amigos.forEach((f, k) => f.vai(a0 + 6 * b + k * 0.05, 0.12, { y: f.base.y - 16 }, 'sai').vai(a0 + 6 * b + 0.12 + k * 0.05, 0.4, { y: f.base.y }, 'quica'));
-  som.efeito('murmurio', a0 + 6 * b, { dur: 1.2, vol: 0.5 });
+  amigos.forEach((f, k) => f.vai(a0 + 3.5 * b + k * 0.05, 0.12, { y: f.base.y - 16 }, 'sai').vai(a0 + 3.5 * b + 0.12 + k * 0.05, 0.4, { y: f.base.y }, 'quica'));
+  som.efeito('murmurio', a0 + 3.5 * b, { dur: 1.2, vol: 0.5 });
   const TX = 1090; // o Theo um pouco para o lado, na roda, não no meio do quadro
   const theo = palco.personagem('theo', q, { x: TX, y: 1015 - 932 * 0.43, s: 0.43, r: -2 }, { cenario: false, moldura: null, faixa: false });
   corpo(palco, theo, 'theo', { pose: 'pe', calca: '#2b2b33', sapato: '#1d1a18' });
@@ -91,7 +91,7 @@ export default function beco({ palco, som }, { cena, q, ativ: [a0, a1], hora: [h
   const fuma = braco(palco, theo, { ...pe, ombro: [455, 560], a1: -20, a2: -110, pose: 'punho', objeto: OBJ.cigarro, mangaAnte: 0.2 });
   const outro = braco(palco, theo, { ...pe, ombro: [145, 560], a1: 10, a2: 60, pose: 'punho', esq: true, mangaAnte: 0.2 });
   // tragada a cada compasso, solta uma nuvem
-  for (let t = a0 + b; t < a1 - b; t += 4 * b) {
+  for (let t = a0 + 0.5 * b; t < a1 - b; t += 4 * b) {
     fuma.vai(t, 0.35, { a1: -40, a2: -150 }, 'suave').vai(t + 0.9, 0.4, { a1: -20, a2: -110 }, 'suave');
     palco.forma(q, `<path d="M-60,0 C-80,-40 -30,-70 0,-50 C20,-90 80,-70 70,-30 C110,-20 100,30 60,30 C40,60 -20,60 -30,30 C-70,40 -90,20 -60,0 Z" fill="#d9dde6" opacity=".8"/>`, { x: TX + 30, y: 575, o: 0 })
       .poe(t + 1.1, { o: 0.9, s: 0.15 }).vai(t + 1.1, 1.3, { s: 0.8, y: 455, x: TX + 70, o: 0 }, 'sai');

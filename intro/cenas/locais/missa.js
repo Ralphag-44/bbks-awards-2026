@@ -119,8 +119,8 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
 
   /* câmera: plano 1 aberto → chega nas costas do Wendel → VIRA → plano 2, ele de frente */
   q.corta(a0 - 0.3, 960, 540, 1);
-  q.foca(a0 + 0.3, 3.1, XA - 60, YA - 40, 1.8, 'suave');
-  const tVira = a0 + 3.6;
+  q.foca(a0 + 0.15, 1.6, XA - 60, YA - 40, 1.8, 'suave');
+  const tVira = a0 + 1.95;
   // a virada: o plano 1 escorrega para um lado, o 2 entra do outro, com linhas de velocidade
   A.vai(tVira, 0.18, { x: -900 }, 'entra').poe(tVira + 0.18, { o: 0 });
   q.corta(tVira + 0.18, XW + 20, 720, 2.1);
@@ -132,7 +132,7 @@ export default function missa({ palco, som }, { cena, q, ativ: [a0, a1], hora: [
   som.efeito('chicote', tVira, { vol: 0.5, dur: 0.4, tom: 0.9 });
 
   // notas do coral
-  for (let k = 0; k < 3; k++) som.efeito('murmurio', a0 + k * 4 * b, { dur: 2.2, vol: 0.4 });
+  for (let k = 0; k < 2; k++) som.efeito('murmurio', a0 + k * 4 * b, { dur: 2.2, vol: 0.4 });
 
   /* ---------- hora: celular, 3 curtidas, arrasta, vê a hora ---------- */
   som.efeito('vibra', h0, { vol: 0.9 });

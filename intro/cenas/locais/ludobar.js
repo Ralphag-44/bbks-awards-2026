@@ -74,13 +74,14 @@ export default function ludobar({ palco, som }, { cena, q, ativ: [a0, a1], hora:
   const minhas = [[560, 900, '#3d9970'], [660, 900, '#3d9970'], [760, 900, '#c0392b']].map(([x, y, cor]) => cartaMesa(x, y, cor));
   [[1160, 880, '#2e86ab'], [1260, 880, '#8e44ad']].forEach(([x, y, cor]) => cartaMesa(x, y, cor, 180));
   // Neto "vira" (tapa) as cartas e joga uma nova
-  minhas.forEach((m, k) => { const t = a0 + (2 + k * 2) * b; m.vai(t, 0.2, { r: 90 }, 'volta'); som.efeito('virar', t); });
+  minhas.forEach((m, k) => { const t = a0 + (0.6 + k * 1.1) * b; m.vai(t, 0.2, { r: 90 }, 'volta'); som.efeito('virar', t); });
   const nova = cartaMesa(900, 880, '#f2c14e');
-  nova.poe(0, { o: 0 }).poe(a0 + 9 * b, { o: 1, y: 700, s: 1.6 }).vai(a0 + 9 * b, 0.25, { y: 880, s: 1 }, 'entra');
-  joga.vai(a0 + 9 * b - 0.3, 0.3, { a1: -60, a2: -60 }, 'sai').vai(a0 + 9 * b, 0.3, { a1: -10, a2: -110 }, 'suave');
-  som.efeito('impacto', a0 + 9 * b + 0.25, { vol: 0.35 });
-  palco.tremor(a0 + 9 * b + 0.25, 8, 0.3);
-  rival.vai(a0 + 9 * b + 0.3, 0.1, { y: 500 }, 'sai').vai(a0 + 9 * b + 0.4, 0.3, { y: 520 }, 'quica');
+  const tNova = a0 + 5.6 * b;
+  nova.poe(0, { o: 0 }).poe(tNova, { o: 1, y: 700, s: 1.6 }).vai(tNova, 0.25, { y: 880, s: 1 }, 'entra');
+  joga.vai(tNova - 0.3, 0.3, { a1: -60, a2: -60 }, 'sai').vai(tNova, 0.3, { a1: -10, a2: -110 }, 'suave');
+  som.efeito('impacto', tNova + 0.25, { vol: 0.35 });
+  palco.tremor(tNova + 0.25, 8, 0.3);
+  rival.vai(tNova + 0.3, 0.1, { y: 500 }, 'sai').vai(tNova + 0.4, 0.3, { y: 520 }, 'quica');
 
   // celular em cima da mesa
   const cel = palco.forma(G, `<rect x="-60" y="-34" width="120" height="68" rx="12" fill="#1b1b1f"/><rect x="-52" y="-27" width="104" height="54" rx="8" fill="#2b3a67"/>`, { x: 1050, y: 990, sy: 0.7 });
@@ -96,7 +97,7 @@ export default function ludobar({ palco, som }, { cena, q, ativ: [a0, a1], hora:
     l.aplicaExtra = (e, t) => l.set('transform', `rotate(${(Math.sin(t * 1.1 + f) * 2).toFixed(2)} ${x} -100)`);
   });
   const garconete = figurante(palco, q, { x: -200, y: 720, s: 0.62 }, { pernas: true, calca: '#1d1a18', cabelo: 'coque', corCabelo: '#a8763e', roupa: '#3d9970', expr: 'sorri', bracos: 'segura', objeto: OBJ.copo('#f2c14e') });
-  garconete.vai(a0, 7.2, { x: 2150 }, 'linear').onda('y', 8, b / 2);
+  garconete.vai(a0, 4.8, { x: 2150 }, 'linear').onda('y', 8, b / 2);
   [[160, 960, '#2e86ab', 'cacheado'], [380, 1000, '#f2c14e', 'longo'], [1560, 990, '#8e44ad', 'curto'], [1780, 960, '#c0392b', 'coque']].forEach(([x, y, roupa, cab], k) =>
     figurante(palco, q, { x, y, s: 0.9 }, { costas: true, roupa, cabelo: cab, corCabelo: ['#1d1a18', '#6b4a2e', '#3b2a20', '#a8763e'][k], bracos: k % 2 ? 'cima' : null, periodo: 2 * b }).onda('y', 3, 2, { fase: k }));
   palco.grupo(q, {}, { filtro: 'boil', conteudo: `<g ${c}><ellipse cx="260" cy="1090" rx="340" ry="60" fill="#7a4a2a"/><ellipse cx="1680" cy="1090" rx="340" ry="60" fill="#7a4a2a"/>

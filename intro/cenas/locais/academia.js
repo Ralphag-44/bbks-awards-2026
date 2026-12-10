@@ -65,7 +65,7 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
   const tSolta = h0 + 1.55;
   const sobe = (t) => { cE.vai(t, 2 * b, { a1: -160, a2: -15 }, 'suave'); cD.vai(t, 2 * b, { a1: 160, a2: 15 }, 'suave'); };
   const desce = (t) => { cE.vai(t, 2 * b, { a1: -100, a2: -70 }, 'suave'); cD.vai(t, 2 * b, { a1: 100, a2: 70 }, 'suave'); };
-  for (let t = a0; t < a1; t += 4 * b) { sobe(t); desce(t + 2 * b); som.efeito('bumbo', t + 1.2 * b, { vol: 0.6 }); }
+  for (let t = a0; t < a1; t += 4 * b) { sobe(t); desce(t + 2 * b); som.efeito('bumbo', t + 1.2 * b, { vol: 0.6 }); som.efeito('pesos', t + 2 * b, { vol: 0.8 }); som.efeito('pesos', t + 4 * b - 0.05, { vol: 0.6 }); }
   for (let t = h0; t < h0 + 1.5; t += 4 * b) sobe(t);
   const mao = (t) => { // posição da mão direita, no grupo do supino
     const e = cD.estado(t), d = (g) => [Math.sin(g * Math.PI / 180), Math.cos(g * Math.PI / 180)];
@@ -114,7 +114,7 @@ export default function academia({ palco, som }, { cena, q, ativ: [a0, a1], hora
   const ql = (x, y) => { const [qx, qy] = g2q(x, y); return [qx, qy]; };
   const tela = (t, x, y) => q.naTela(t, ...ql(x, y));
   // Artur: "MAIS UMA!" (depois que a câmera chega)
-  balao(palco, cena, 'MAIS UMA!', { ...tela(a0 + 4 * b, 560, 120) }, { tam: 54, cauda: [60, 70] }).estala(a0 + 4.5 * b, 0.3).vai(a0 + 10 * b, 0.2, { o: 0 }, 'linear');
+  balao(palco, cena, 'MAIS UMA!', { ...tela(a0 + 2 * b, 560, 120) }, { tam: 54, cauda: [60, 70] }).estala(a0 + 2.5 * b, 0.3).vai(a0 + 6.5 * b, 0.2, { o: 0 }, 'linear');
 
   /* ---------- hora: Artur vê o relógio e avisa; a barra cai no suporte, o urso larga a dele ---------- */
   q.foca(h0 + 0.1, 0.3, 1500, 90, 3.6, 'forte');

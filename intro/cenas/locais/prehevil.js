@@ -36,21 +36,21 @@ export default function prehevil({ palco, som }, { cena, q, ativ: [a0, a1], hora
     <text x="-20" y="-24" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="34" fill="${vermelho ? '#c81d25' : T}" stroke="none">${valor}</text>
     <path d="M6,22 C-14,6 -6,-10 6,1 C18,-10 26,6 6,22 Z" fill="${vermelho ? '#c81d25' : T}" stroke-width="2"/>`, { x, y, r: rot, sy: 0.55, s: 1.2, o: 0 });
   const jogadas = [
-    [a0 + 1 * b, luaJoga, 900, 800, -8, '7', false, -1], [a0 + 4 * b, bubuJoga, 1010, 790, 10, '9', true, 1],
-    [a0 + 7 * b, luaJoga, 950, 820, -3, 'J', false, -1], [a0 + 8.3 * b, bubuJoga, 1040, 826, 14, 'Q', true, 1],
-    [a0 + 10 * b, luaJoga, 900, 840, -12, 'A', false, -1],
+    [a0 + 0.5 * b, luaJoga, 900, 800, -8, '7', false, -1], [a0 + 2 * b, bubuJoga, 1010, 790, 10, '9', true, 1],
+    [a0 + 3.5 * b, luaJoga, 950, 820, -3, 'J', false, -1], [a0 + 4.6 * b, bubuJoga, 1040, 826, 14, 'Q', true, 1],
+    [a0 + 5.8 * b, luaJoga, 900, 840, -12, 'A', false, -1],
   ];
   for (const [t, br, x, y, rot, v, verm, lado] of jogadas) {
     br.vai(t - 0.25, 0.2, { a1: lado * -40, a2: lado * -60 }, 'sai').vai(t, 0.35, { a1: lado * 10, a2: lado * 120 }, 'suave');
     carta(x, y, rot, v, verm).poe(t, { o: 1, y: y - 60 }).vai(t, 0.12, { y }, 'entra');
     som.efeito('carta', t, { vol: 0.9 });
   }
-  const tAs = a0 + 10 * b;
+  const tAs = a0 + 5.8 * b;
   palco.tremor(tAs, 8, 0.3);
   labubu.figura.amassa(tAs + 0.2, 0.08, 0.4);
   som.efeito('trombone', tAs + 0.2, { vol: 0.5 });
   // Marina dá um gole, Cahara bate a caneca na mesa e ri
-  bc.marina.vai(a0 + 6 * b, 0.4, { a1: -8, a2: -150 }, 'suave').vai(a0 + 7.5 * b, 0.4, { a1: 15, a2: 100 }, 'suave');
+  bc.marina.vai(a0 + 2.5 * b, 0.4, { a1: -8, a2: -150 }, 'suave').vai(a0 + 4 * b, 0.4, { a1: 15, a2: 100 }, 'suave');
   bc.cahara.vai(tAs + 0.25, 0.15, { a1: -60, a2: -110 }, 'sai').vai(tAs + 0.45, 0.12, { a1: -15, a2: -100 }, 'entra');
   cahara.amassa(tAs + 0.55, 0.06, 0.3);
   som.efeito('bumbo', tAs + 0.57, { vol: 0.7 });
@@ -64,7 +64,7 @@ export default function prehevil({ palco, som }, { cena, q, ativ: [a0, a1], hora
   /* ---------- câmera: o bar inteiro → a mesa (os quatro no quadro) ---------- */
   q.planos({ a0, a1, h0 }, { largo: [960, 540, 1], passeio: [1040, 520, 1.06], close: [960, 620, 1.45], tClose: 3.6, hora: [990, 600, 1.6] });
   // de passagem, um close no Daan antes de chegar na mesa
-  q.foca(a0 + 1.8, 0.6, 760, 360, 2.1, 'suave');
+  q.foca(a0 + 0.5, 0.5, 760, 360, 2.1, 'suave');
 
   /* ---------- hora: Labubu vê o relógio da parede e avisa ---------- */
   q.foca(h0 + 0.1, 0.35, 1385, 236, 3.2, 'forte');

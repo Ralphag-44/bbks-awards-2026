@@ -1,7 +1,7 @@
 /* FINAL da sequência "Está na hora":
-   grade    todos se assustam ao mesmo tempo (C34)
-   corrida  a turma inteira correndo pela rua (C35–C38)
-   chegada  a porta da premiação: JP esperando, todos entram, o urso fica de fora (C38–C40) */
+   grade    todos se assustam ao mesmo tempo (C26)
+   corrida  a turma inteira correndo pela rua (não usada: virou cenas/locais/viagens.js)
+   chegada  a porta da premiação: todos entram correndo, o urso fica de fora */
 import { W, H, COR } from '../../motor/palco.js';
 import { sorteio } from '../../motor/tempo.js';
 import { corredor, susto, balao, braco, figurante, figuranteSVG, sorteiaFigurante, OBJ, PELE, ROUPA, ursoSVG } from '../kit.js';
@@ -168,15 +168,6 @@ export function chegada({ palco, som, linha }, t0, t1) {
   }
   lamp.aplicaExtra = (e, t) => bulbos.forEach((el, k) => el.setAttribute('fill', (Math.floor(t * 8) + k) % 3 === 0 ? '#fff6c2' : '#c9a35a'));
 
-  // JP na porta, batendo no relógio
-  const jp = palco.personagem('jp', cena, { x: 600, y: 780, s: 0.5 }, { cenario: false, moldura: null, faixa: false });
-  const pj = { pele: PELE.jp, manga: ROUPA.jp };
-  const bjp = braco(palco, jp, { ...pj, ombro: [150, 560], a1: 40, a2: 120, pose: 'punho', esq: true, relogio: true });
-  const djp = braco(palco, jp, { ...pj, ombro: [450, 560], a1: -40, a2: -110, pose: 'aberta' });
-  djp.onda('a2', 10, 0.25, { ate: t0 + 2 });
-  const bl = balao(palco, cena, 'ATRASADOS!', { x: 640, y: 470 }, { tam: 56, cauda: [-40, 80] });
-  bl.estala(t0 + 0.3, 0.3).vai(t0 + 2.2, 0.2, { o: 0 }, 'linear');
-
   // público atrás das cordas e fotógrafos com flash
   const r2 = sorteio(77);
   const publico = [];
@@ -190,6 +181,9 @@ export function chegada({ palco, som, linha }, t0, t1) {
     for (let tf = t0 + 0.2 + k * 0.23; tf < t1 - 1.4; tf += 0.55 + (k % 2) * 0.2) { fl.poe(tf, { o: 1, s: 0.4 }).vai(tf, 0.15, { s: 1.4, o: 0 }, 'sai'); som.efeito('tique', tf, { tom: 2.2, vol: 0.35 }); }
   });
 
+  // o público gritando e aplaudindo
+  som.efeito('viva', t0 - 0.1, { dur: 2.2, vol: 0.8 });
+  for (let k = 0; k < 8; k++) som.efeito('palma', t0 + 0.2 + k * 0.15 + (k % 3) * 0.03, { vol: 0.5 });
   // folhas da porta (fecham no fim)
   const folhaE = palco.grupo(cena, { x: 740, y: 560, sx: 0.12 }, { filtro: 'boil', conteudo: `<rect width="220" height="460" fill="#5a1a2a" ${c}/><circle cx="196" cy="240" r="12" fill="#c9a35a" ${c}/>` });
   const folhaD = palco.grupo(cena, { x: 1180, y: 560, sx: 0.12 }, { filtro: 'boil', conteudo: `<rect x="-220" width="220" height="460" fill="#5a1a2a" ${c}/><circle cx="-196" cy="240" r="12" fill="#c9a35a" ${c}/>` });
@@ -203,12 +197,8 @@ export function chegada({ palco, som, linha }, t0, t1) {
     a.poe(ts, { o: 1 }).vai(ts, viagem, { x: 960 + (k % 3 - 1) * 60, y: 770, s: 0.12 }, 'entra').poe(ts + viagem, { o: 0 });
     som.efeito('pop', ts + viagem, { tom: 1.2 + k * 0.05, vol: 0.35 });
   });
-  // JP entra atrás deles
-  const tJp = t0 + 0.35 + fila.length * passo + 0.2;
-  jp.vai(tJp, 0.4, { x: 900, y: 720, s: 0.2 }, 'entra').poe(tJp + 0.4, { o: 0 });
-  bjp.poe(tJp + 0.4, { o: 0 }); djp.poe(tJp + 0.4, { o: 0 });
-  // porta fecha; o urso chega atrasado e bate nela
-  const tFecha = tJp + 0.45;
+  // porta fecha logo depois do último; o urso chega atrasado e bate nela
+  const tFecha = t0 + 0.35 + (fila.length - 1) * passo + viagem + 0.1;
   folhaE.vai(tFecha, 0.18, { sx: 1 }, 'entra'); folhaD.vai(tFecha, 0.18, { sx: 1 }, 'entra');
   som.efeito('porta', tFecha + 0.18);
   palco.tremor(tFecha + 0.18, 10, 0.3);

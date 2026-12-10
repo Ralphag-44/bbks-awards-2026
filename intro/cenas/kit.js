@@ -345,6 +345,7 @@ export function quadro(palco, cena) {
   /** plano padrão de um lugar: abre largo passeando devagar, aproxima no herói
    *  em tClose (s) e segue chegando de leve; na hora, começa em "hora" */
   q.planos = ({ a0, a1, h0 }, { largo = [960, 540, 1], passeio, close, tClose = 2.4, hora }) => {
+    tClose = Math.min(tClose, (a1 - a0) * 0.3); // o close chega cedo: cenas curtas não enrolam
     q.corta(a0 - 0.3, ...largo);
     if (passeio) q.foca(a0, tClose, ...passeio, 'linear');
     q.foca(a0 + tClose, 0.7, ...close, 'suave');

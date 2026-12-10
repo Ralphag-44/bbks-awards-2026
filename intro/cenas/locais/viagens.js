@@ -94,11 +94,14 @@ export function aeroporto({ palco, som }, t0, t1) {
   const theo = corre(palco, q, 'theo', 380, 985, 0.22, { calca: '#2b2b33', fase: 1 });
   const theoPe = pessoa(palco, q, 'theo', PX - 14, PY, 0.19, { calca: '#2b2b33', o: 0 });
   // tempos
-  const tSai = t0, tPe = t0 + 1.5, tTopo = t0 + 2.4, tEntra = t0 + 3.3, tJan = t0 + 3.9, tRola = t0 + 4.7, tSobe = t0 + 5.7;
+  const tSai = t0, tPe = t0 + 1.15, tTopo = t0 + 1.85, tEntra = t0 + 2.55, tJan = t0 + 3.0, tRola = t0 + 3.65, tSobe = t0 + 4.5;
   theo.poe(tSai, { o: 1 }).vai(tSai, tPe - tSai, { x: BX - 50, y: BY - 290 * 0.22, s: 0.22 }, 'linear');
   theo.vai(tPe, tTopo - tPe, { x: PX - 30, y: PY - 290 * 0.2, s: 0.2 }, 'linear').poe(tTopo, { o: 0 });
   som.efeito('chicote', tSai, { vol: 0.35, dur: 0.3, tom: 1.4 });
-  for (let k = 0; k < 6; k++) som.efeito('tique', tPe + k * 0.14, { tom: 0.7, vol: 0.4 });
+  som.efeito('aviso', t0 - 0.2, { vol: 0.8 });
+  som.efeito('passos', tSai + 0.1, { n: 7, intervalo: 0.15, vol: 0.6 });
+  som.efeito('vento', t0, { dur: t1 - t0, vol: 0.15 });
+  for (let k = 0; k < 5; k++) som.efeito('tique', tPe + k * 0.14, { tom: 0.7, vol: 0.4 });
   // lá em cima, vira e acena
   theoPe.poe(tTopo, { o: 1 });
   theoPe.bD.vai(tTopo, 0.2, { a1: 160, a2: 10 }, 'sai').onda('a2', 30, 0.25, { de: tTopo + 0.2, ate: tEntra - 0.1 });
@@ -173,8 +176,9 @@ export function jatinho({ palco, som }, t0, t1) {
   // Pedro na porta da balada, liga para alguém
   const pedro = pessoa(palco, q, 'pedro', 560, 990, 0.24, { calca: '#3a3a40', objD: OBJ.celular });
   pedro.bD.vai(t0 + 0.2, 0.35, { a1: 25, a2: 150 }, 'suave');
-  som.efeito('tocaFone', t0 + 0.6, { vol: 0.8 });
-  balao(palco, q, 'Alô, Taylor? Me busca?', { x: 760, y: 600 }, { tam: 50, cauda: [-80, 80] }).estala(t0 + 0.7, 0.3).vai(t0 + 2.4, 0.2, { o: 0 }, 'linear');
+  som.efeito('tocaFone', t0 + 0.4, { vol: 0.8 });
+  for (let t = t0 - 0.3; t < t0 + 2.4; t += 0.3) som.efeito('bumbo', t, { vol: 0.35 });
+    balao(palco, q, 'Alô, Taylor? Me busca?', { x: 760, y: 600 }, { tam: 50, cauda: [-80, 80] }).estala(t0 + 0.5, 0.3).vai(t0 + 1.7, 0.2, { o: 0 }, 'linear');
   // o jatinho particular dela, pintado da Eras Tour, ela pilotando
   const jato = palco.grupo(q, { x: -700, y: 80, s: 0.55, r: 10 }, { ancora: [0, 0] });
   palco.grupo(jato, {}, { filtro: 'boil', conteudo: jatoEras() });
@@ -193,27 +197,28 @@ export function jatinho({ palco, som }, t0, t1) {
   // porta com escadinha
   const porta = palco.grupo(jato, { x: 230, y: -100, sy: 1 }, { filtro: 'boil', conteudo: `<rect x="-36" y="0" width="72" height="116" rx="14" fill="#fbf6fa" ${c}/><path d="M-26,40 h52" stroke="#c9a0dc" stroke-width="6"/>` });
   const escada = palco.grupo(jato, { x: 230, y: 16, o: 0, sy: 0 }, { filtro: 'boil', conteudo: `<path d="M-36,0 L36,0 L64,140 L-64,140 Z" fill="#e8dff0" ${c}/>${[30, 66, 102].map((y) => `<path d="M${-36 - y * 0.2},${y} H${36 + y * 0.2}" stroke="${T}" stroke-width="4"/>`).join('')}` });
-  const tPousa = t0 + 2.3, tChao = t0 + 3.7;
+  const tPousa = t0 + 1.5, tChao = t0 + 2.7;
   jato.vai(tPousa, tChao - tPousa, { x: 1160, y: 770, s: 1.4, r: 0 }, 'sai');
   q.el.appendChild(pedro.el); // o Pedro fica na frente do jato
   som.efeito('jato', tPousa, { dur: 1.6, vol: 0.8 });
+  som.efeito('brilho', tChao - 0.1, { vol: 0.8 });
   palco.tremor(tChao, 8, 0.3);
   taylor.onda('r', 3, 0.8, { de: tChao });
   balao(palco, q, 'Entra, Pedro!', { x: 1560, y: 470 }, { tam: 50, cauda: [-20, 90] }).estala(tChao + 0.2, 0.3).vai(tChao + 1.6, 0.2, { o: 0 }, 'linear');
-  const tAbre = tChao + 0.4;
+  const tAbre = tChao + 0.3;
   porta.vai(tAbre, 0.2, { sy: 0.05 }, 'sai');
   escada.poe(tAbre + 0.1, { o: 1 }).vai(tAbre + 0.1, 0.25, { sy: 1 }, 'volta');
   // Pedro vai até a escada e entra
-  const tVai = tAbre + 0.5;
+  const tVai = tAbre + 0.35;
   pedro.bD.vai(tVai - 0.2, 0.2, { a1: 10, a2: 8 }, 'suave');
   pedro.vai(tVai, 0.5, { x: 1400, y: 990 - 932 * 0.22, s: 0.22 }, 'suave').vai(tVai + 0.5, 0.3, { x: 1482, y: 800 - 932 * 0.19, s: 0.19 }, 'linear').vai(tVai + 0.8, 0.2, { o: 0 }, 'linear');
   pedro.onda('y', 10, 0.25, { de: tVai, ate: tVai + 0.8 });
-  const tFecha = tVai + 1.05;
+  const tFecha = tVai + 0.9;
   escada.vai(tFecha, 0.15, { sy: 0, o: 0 }, 'entra');
   porta.vai(tFecha + 0.1, 0.15, { sy: 1 }, 'entra');
   som.efeito('porta', tFecha + 0.25, { vol: 0.5 });
   // decola com brilhinhos
-  const tDec = tFecha + 0.4;
+  const tDec = tFecha + 0.3;
   jato.vai(tDec, t1 - tDec + 0.3, { x: 2600, y: 150, r: -14, s: 0.6 }, 'entra');
   som.efeito('jato', tDec, { dur: t1 - tDec, vol: 1 });
   for (let k = 0; k < 8; k++) {
@@ -288,9 +293,9 @@ export function helicopteroCena({ palco, som }, t0, t1) {
   const calvo = pessoa(palco, q, 'calvo', 520, 980, CS, { calca: '#3b4a66', sapato: '#f6efdc' });
   q.el.insertBefore(calvo.el, heli.el); // sobe por trás da escada e some dentro da cabine
   calvo.bD.vai(t0, 0.2, { a1: 160, a2: 15 }, 'sai');
-  balao(palco, q, 'VAMBORA, CAMARADAS!', { x: 560, y: 520 }, { tam: 46, cauda: [-40, 80] }).estala(t0 + 0.1, 0.3).vai(t0 + 1.1, 0.15, { o: 0 }, 'linear');
+  balao(palco, q, 'VAMBORA, CAMARADAS!', { x: 560, y: 520 }, { tam: 46, cauda: [-40, 80] }).estala(t0 + 0.1, 0.3).vai(t0 + 0.9, 0.15, { o: 0 }, 'linear');
   // anda até a escada
-  const tAnda = t0 + 0.5, tAgarra = t0 + 1.2, tTopo = t0 + 2.5;
+  const tAnda = t0 + 0.35, tAgarra = t0 + 0.95, tTopo = t0 + 2.0;
   calvo.vai(tAnda, tAgarra - tAnda, { x: EX }, 'suave');
   calvo.onda('y', 8, 0.2, { de: tAnda, ate: tAgarra });
   // agarra e sobe: os dois braços para cima, alternando degrau a degrau
@@ -299,14 +304,17 @@ export function helicopteroCena({ palco, som }, t0, t1) {
   calvo.bD.onda('a1', 10, 0.3, { de: tAgarra, ate: tTopo }); calvo.bE.onda('a1', 10, 0.3, { de: tAgarra, fase: Math.PI, ate: tTopo });
   calvo.vai(tAgarra, tTopo - tAgarra, { y: 560 - 932 * CS }, 'linear');
   calvo.onda('x', 6, 0.3, { de: tAgarra, ate: tTopo });
-  for (let k = 0; k < 7; k++) som.efeito('tique', tAgarra + k * 0.18, { tom: 0.6, vol: 0.4 });
+  for (let k = 0; k < 6; k++) som.efeito('tique', tAgarra + k * 0.18, { tom: 0.6, vol: 0.4 });
   calvo.vai(tTopo, 0.15, { o: 0 }, 'linear');
   fC.estala(tTopo + 0.1, 0.25);
   som.efeito('pop', tTopo + 0.1, { tom: 1.1, vol: 0.5 });
   // recolhe a escada
   escada.vai(tTopo + 0.2, 0.4, { sy: 0.05 }, 'entra');
   som.efeito('helice', t0, { dur: t1 - t0, vol: 0.7 });
-  const tVoa = tTopo + 0.5, tJanela = tVoa + 1.6;
+  som.efeito('protesto', t0 - 0.2, { dur: tTopo - t0 + 1.2, vol: 0.9 });
+  som.efeito('viva', tTopo + 0.1, { dur: 1.2, vol: 0.8 });
+  const tVoa = tTopo + 0.4, tJanela = tVoa + 1.3;
+  som.efeito('sirene', tVoa, { dur: 2.5, vol: 0.8 });
   heli.vai(tVoa, 0.5, { y: 300, s: 0.7 }, 'suave').vai(tVoa + 0.5, tJanela - tVoa - 0.5, { x: DX + 640, y: 430, r: 0 }, 'suave');
   heli.vai(tVoa + 0.5, 0.5, { r: 6 }, 'suave');
   // o Thiago pula da janela para dentro
@@ -378,8 +386,10 @@ export function lataVelhaCena({ palco, som }, t0, t1) {
   wendel.poe(t0, { o: 1 }).vai(t0, 1.0, { x: 1350 }, 'linear').vai(t0 + 0.9, 0.12, { o: 0 }, 'linear');
   fW.estala(t0 + 1.05, 0.25);
   som.efeito('porta', t0 + 1.05, { vol: 0.6 });
+  som.efeito('sinoIgreja', t0 - 0.2, { vol: 0.6, badaladas: 1 });
+  som.efeito('passos', t0 + 0.05, { n: 6, intervalo: 0.15, vol: 0.5 });
   // pega no tranco: estoura, fumaça preta, treme
-  const tLiga = t0 + 1.5;
+  const tLiga = t0 + 1.25;
   som.efeito('impacto', tLiga, { vol: 0.7 });
   const puf = (t, x, y) => palco.forma(q, `<g fill="#3a3a3a" opacity=".85"><circle r="40"/><circle cx="40" cy="-14" r="32"/><circle cx="-34" cy="-20" r="28"/></g>`, { x, y, o: 0, s: 0.4 })
     .poe(t, { o: 1 }).vai(t, 0.9, { s: 1.6, y: y - 90, x: x - 120, o: 0 }, 'sai');
@@ -387,7 +397,7 @@ export function lataVelhaCena({ palco, som }, t0, t1) {
   car.vai(tLiga, 0.08, { r: -3 }, 'sai').vai(tLiga + 0.08, 0.3, { r: 0 }, 'elastico');
   car.onda('y', 6, 0.14, { de: tLiga });
   som.efeito('motor', tLiga + 0.2, { dur: t1 - tLiga, vol: 0.8, ruim: true });
-  const tAnda = tLiga + 0.4, tChega = tAnda + 1.8;
+  const tAnda = tLiga + 0.3, tChega = tAnda + 1.4;
   car.vai(tAnda, tChega - tAnda, { x: DX + 760 }, 'suave');
   for (let k = 0; k < 6; k++) { const u = k / 6; puf(tAnda + u * (tChega - tAnda), 1450 + (DX + 760 - 1450) * u * u * (3 - 2 * u) - 400, 960); }
   car.rodas.forEach((g, k) => g.aplicaExtra = (e, t) => g.set('transform', `translate(${k ? 210 : -200} -10) rotate(${(t * 600) % 360})`));
@@ -396,7 +406,9 @@ export function lataVelhaCena({ palco, som }, t0, t1) {
   neto.poe(tChega + 0.1, { o: 1, sx: -1 }).vai(tChega + 0.1, 0.7, { x: DX + 760 }, 'linear').vai(tChega + 0.7, 0.12, { o: 0 }, 'linear');
   balao(palco, q, 'ISSO É UM CARRO?!', { x: DX + 1180, y: 480 }, { tam: 46, cauda: [-60, 80] }).estala(tChega + 0.1, 0.3).vai(tChega + 1.2, 0.15, { o: 0 }, 'linear');
   fN.estala(tChega + 0.85, 0.25);
-  const tSai = tChega + 1.2;
+  const tSai = tChega + 1.0;
+  som.efeito('buzina', tChega - 0.2, { vol: 0.9, ruim: true });
+  som.efeito('murmurio', tChega - 0.3, { dur: 1.6, vol: 0.4 });
   puf(tSai, DX + 760 - 400, 960);
   som.efeito('impacto', tSai, { vol: 0.5 });
   car.vai(tSai, t1 - tSai + 0.3, { x: DX + 2500 }, 'entra');
@@ -548,6 +560,10 @@ export function arcoIris({ palco, som }, t0, t1) {
   pony.vai(tVem, tPega - tVem, { x: 1150, y: 720, r: 0 }, 'linear').vai(tPega, tSai - tPega, { x: 2700, y: 260, r: -18 }, 'entra');
   pony.onda('y', 10, 0.25);
   som.efeito('chicote', tVem, { vol: 0.6, dur: 0.6, tom: 0.7 });
+  som.efeito('vento', tVem + 0.1, { dur: 1.0, vol: 0.9 });
+  som.efeito('brilho', tVem + 0.2, { vol: 0.9 });
+  som.efeito('brilho', tPega + 0.1, { vol: 0.8, notas: [88, 91, 96, 100, 103] });
+  som.efeito('murmurio', t0 - 0.2, { dur: 1.6, vol: 0.35 });
   som.efeito('subida', tPega, { dur: 0.6, vol: 0.6 });
   // linhas de vento
   const vento = palco.grupo(cena, { o: 0 }, { conteudo: Array.from({ length: 14 }, (_, k) => `<path d="M${(r() * W).toFixed(0)},${(80 + k * 70).toFixed(0)} h${(260 + r() * 400).toFixed(0)}" stroke="#fff" stroke-width="${(3 + r() * 5).toFixed(1)}" stroke-linecap="round" opacity=".55"/>`).join('') });
