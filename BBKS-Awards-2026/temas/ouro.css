@@ -1,0 +1,92 @@
+/* Babaca de Ouro — 11 colocações (temas/ouro.js) */
+
+/* fundo: raios dourados girando devagar e brilhos caindo */
+.tema-ouro #enfeite .or-raios { position: absolute; left: 50%; top: 46%; width: 0; height: 0; animation: or-gira 90s linear infinite; }
+.or-raios i { position: absolute; left: -70px; top: 0; width: 140px; height: 1400px; transform-origin: 50% 0; transform: rotate(var(--r));
+  background: linear-gradient(180deg, rgba(255, 226, 140, .11), rgba(217, 180, 90, .03) 55%, transparent 80%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
+@keyframes or-gira { to { transform: rotate(360deg); } }
+.or-brilhos b { position: absolute; top: -20px; width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #fff6d0, #d9b45a 50%, transparent 72%); opacity: .7;
+  animation: or-cai var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes or-cai { to { transform: translate(40px, 1120px) rotate(300deg); } }
+
+/* véu: medalha dourada para todas as colocações */
+.tema-ouro .medalha { --c1: #fff6cf; --c2: #d9b45a; --c3: #7a5916; --m: 170px; }
+.tema-ouro .medalha b.or-q { font-size: calc(var(--m) * .6); }
+
+/* layout comum aos dois passos: arco à esquerda, texto à direita (o arco não muda de lugar) */
+.slide.ouro-anuncio, .slide.or-revela { justify-content: center; }
+.or-linha { display: flex; align-items: center; justify-content: center; gap: 110px; width: 100%; margin-top: -40px; }
+.or-arco .arco { --w: 430px; }
+.or-texto { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 760px; }
+.or-texto .cat-mini { font: 600 26px var(--caps); letter-spacing: .36em; text-transform: uppercase; color: var(--apagado); }
+
+/* anúncio */
+.or-num { font: 900 330px/0.9 var(--caps); letter-spacing: -.02em; margin: 8px 0 0 -12px; }
+.or-num sup { font-size: .42em; vertical-align: .95em; margin-left: 6px; }
+.or-col { font: 700 92px/1 var(--caps); letter-spacing: .14em; text-transform: uppercase; color: var(--creme); margin-top: 6px; }
+.or-empate { margin-top: 22px; padding: 6px 22px; border: 2px solid var(--ouro); border-radius: 99px;
+  font: 600 30px var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--ouro); }
+
+/* canto direito: quem apresenta */
+.or-apresenta { position: absolute; right: 120px; bottom: 120px; display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 3; }
+.or-apresenta small { font: 600 20px var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--apagado); }
+.or-apresenta .arco { --w: 190px; }
+.or-apresenta b { font: 700 46px var(--caps); letter-spacing: .04em; color: var(--creme); }
+.entra .or-apresenta .arco { animation: or-pulsa 2.6s ease-in-out infinite 1.6s; }
+@keyframes or-pulsa { 50% { filter: drop-shadow(0 0 26px rgba(255, 220, 130, .55)); transform: translateY(-4px); } }
+
+/* canto esquerdo: contagem até a música */
+.or-timer { position: absolute; left: 120px; bottom: 120px; display: flex; align-items: center; gap: 22px; z-index: 6; --p: 1; }
+.or-timer button { font: inherit; color: inherit; cursor: pointer; }
+.or-anel { width: 150px; height: 150px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; position: relative;
+  background: conic-gradient(var(--ouro) calc(var(--p) * 360deg), rgba(217, 180, 90, .14) 0); transition: transform .2s; }
+.or-anel::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2a1f12, #0d0906); }
+.or-anel:hover { transform: scale(1.05); }
+.or-tempo { position: relative; font: 700 44px var(--caps); color: var(--creme); font-variant-numeric: tabular-nums; }
+.or-tempo input { width: 108px; font: 700 40px var(--caps); text-align: center; color: var(--creme); background: #000; border: 2px solid var(--ouro); border-radius: 10px; padding: 2px 0; }
+.or-lado { display: flex; flex-direction: column; gap: 10px; }
+.or-estado { font: 600 21px var(--caps); letter-spacing: .26em; text-transform: uppercase; color: var(--apagado); }
+.or-botoes { display: flex; gap: 8px; }
+.or-botoes button { min-width: 54px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(217, 180, 90, .45); background: rgba(20, 14, 8, .75);
+  font: 600 19px var(--caps); color: var(--creme); opacity: .55; transition: opacity .2s, background .2s; }
+.or-timer:hover .or-botoes button { opacity: 1; }
+.or-botoes button:hover { background: rgba(217, 180, 90, .3); }
+.or-timer.quase .or-anel { animation: or-bate .5s ease-in-out infinite; }
+@keyframes or-bate { 50% { transform: scale(1.07); } }
+.or-timer.pausado .or-tempo { opacity: .55; }
+.or-timer.tocou .or-tempo { font-size: 64px; color: var(--ouro); animation: or-nota 1s ease-in-out infinite; }
+.or-timer.tocou .or-estado { color: var(--ouro); }
+.or-timer.tocou .or-botoes { display: none; }
+@keyframes or-nota { 50% { transform: translateY(-6px) rotate(-8deg); } }
+body.esconde-cursor .or-botoes button { opacity: .25; }
+
+/* revela */
+.or-lugar { font: 700 70px/1 var(--caps); letter-spacing: .08em; text-transform: uppercase; color: var(--creme); margin: 12px 0 20px; white-space: nowrap; }
+.or-lugar .ouro { font-size: 1.5em; }
+.or-lugar sup { font-size: .45em; vertical-align: .9em; }
+.or-revela .nome-grande { font: 700 150px/1 var(--caps); }
+.or-revela .nome-grande.medio { font-size: 110px; }
+.or-revela .valor { margin-top: 6px; }
+.or-cancao { margin-top: 26px; display: inline-block; padding: 10px 26px; border-radius: 99px; border: 1px solid rgba(217, 180, 90, .5);
+  background: rgba(30, 22, 10, .6); font: italic 500 36px var(--serif); color: var(--creme); }
+.or-por { margin-top: 20px; font: italic 400 30px var(--serif); color: var(--apagado); }
+.or-por b { font: 600 28px var(--caps); letter-spacing: .06em; color: var(--ouro); font-style: normal; }
+.or-revela.revelado .or-arco .arco { animation: or-pulsa 3s ease-in-out infinite 1.4s; }
+
+/* anúncio: o bloco vai um pouco para a esquerda, para não encostar em quem apresenta */
+.ouro-anuncio .or-linha { padding-right: 300px; gap: 90px; }
+.ouro-anuncio .or-texto { min-width: 0; }
+.ouro-anuncio .or-col { font-size: 78px; }
+
+/* fala de quem apresenta: a foto do canto vira caricatura, cresce até a tela cheia e fala */
+.or-fala .or-linha, .or-fala .or-apresenta { transition: opacity .9s ease, filter .9s ease; }
+.or-fala.or-cheia .or-linha, .or-fala.or-cheia .or-apresenta { opacity: 0; filter: blur(12px); }
+.or-fala .or-apresenta .arco { animation: none !important; }
+.or-tela { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 8; overflow: hidden; opacity: 0; pointer-events: none;
+  background: #120e0c; transition: box-shadow 1.2s ease; }
+.or-tela.viva { opacity: 1; }
+.or-tela.cheia { box-shadow: 0 0 0 10px #d9b45a, 0 0 0 13px rgba(20, 12, 4, .85), 0 50px 140px -20px #000, 0 0 200px 0 rgba(255, 220, 130, .4); }
+.or-tela-in, .or-tela-in svg, .or-tela .or-foto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.or-tela .or-foto { object-fit: cover; object-position: 50% 28%; }

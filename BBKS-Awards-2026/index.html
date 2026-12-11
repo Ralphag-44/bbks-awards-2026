@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BBKS Awards 2026 — Cerimônia</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="temas/temas.css">
+<link rel="stylesheet" href="temas/cenarios.css">
+<link rel="stylesheet" href="temas/ouro.css">
+</head>
+<body>
+<div id="tela">
+  <div id="palco">
+    <div id="fundo">
+      <div class="luz luz-a"></div>
+      <div class="luz luz-b"></div>
+      <div class="brilho"></div>
+    </div>
+    <canvas id="poeira" width="1920" height="1080"></canvas>
+    <div id="enfeite"></div>
+    <div id="slides"></div>
+    <canvas id="confete" width="1920" height="1080"></canvas>
+    <svg id="moldura" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+    <div id="rodape"><span>BBKS</span> Awards <b>·</b> 2026</div>
+    <div class="grao"></div>
+    <div id="flash"></div>
+  </div>
+</div>
+
+<div id="menu" hidden>
+  <div class="menu-caixa">
+    <div class="menu-topo">Ir para <small>(M fecha)</small></div>
+    <ol id="menu-lista"></ol>
+  </div>
+</div>
+
+<div id="ajuda" hidden>
+  <div class="menu-caixa">
+    <div class="menu-topo">Controles <small>(H fecha)</small></div>
+    <table>
+      <tr><td>→ · espaço · clique · PageDown</td><td>avançar (num pódio em suspense, revela na hora)</td></tr>
+      <tr><td>← · PageUp</td><td>voltar</td></tr>
+      <tr><td>F</td><td>tela cheia</td></tr>
+      <tr><td>M</td><td>lista de categorias</td></tr>
+      <tr><td>A</td><td>modo admin: ir direto a qualquer passo (título, indicados, 3º, 2º, 1º) com a animação</td></tr>
+      <tr><td>S</td><td>liga/desliga os efeitos (rufar e prato)</td></tr>
+      <tr><td>N</td><td>liga/desliga a música das categorias</td></tr>
+      <tr><td>T · P · + −</td><td>Babaca de Ouro: tocar a música já · pausar a contagem · ±5 s (clique no tempo para editar)</td></tr>
+      <tr><td>T</td><td>Babaca de Ouro, na fala de quem apresenta: tocar a fala de novo</td></tr>
+      <tr><td>Home · End</td><td>início · fim</td></tr>
+      <tr><td>B</td><td>tela preta</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<script src="dados.js"></script>
+<script src="musicas/lista.js"></script>
+<script src="show.js"></script>
+<script src="temas/sons.js"></script>
+<script src="temas/simples.js"></script>
+<script src="temas/humilde.js"></script>
+<script src="temas/tse.js"></script>
+<script src="temas/goty.js"></script>
+<script src="temas/grammy.js"></script>
+<script src="temas/secreto.js"></script>
+<script src="temas/rpg.js"></script>
+<script src="temas/versus.js"></script>
+<script src="temas/lgbt.js"></script>
+<script src="temas/duplo.js"></script>
+<script src="temas/cenarios.js"></script>
+<script src="falas/falas.js"></script>
+<script src="temas/ouro.js"></script>
+</body>
+</html>
