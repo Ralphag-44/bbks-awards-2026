@@ -358,3 +358,71 @@ body.na-intro.esconde-cursor { cursor: none; }
 /* slide "Que comece a cerimônia" (depois da intro) */
 .abertura .bem-vindos { font: italic 400 54px var(--serif); color: var(--creme); letter-spacing: .02em; margin-bottom: 4px; }
 .abertura .awards-ano { font-size: 54px; letter-spacing: .3em; margin-left: .3em; }
+
+/* ---------------- versão arquivo (GitHub Pages): índice, voltar, fora do pódio ---------------- */
+#voltar-indice { position: absolute; left: 138px; top: 62px; z-index: 60; display: flex; align-items: center; gap: 10px;
+  font: 600 20px var(--caps); letter-spacing: .14em; text-transform: uppercase; color: var(--creme); cursor: pointer;
+  padding: 10px 20px 10px 16px; border-radius: 999px; border: 1px solid rgba(217, 180, 90, .55);
+  background: rgba(10, 8, 6, .62); backdrop-filter: blur(6px); opacity: .55; transition: opacity .25s, transform .25s, background .25s; }
+#voltar-indice:hover { opacity: 1; transform: translateY(-1px); background: rgba(40, 30, 14, .85); }
+body.no-indice #voltar-indice { display: none; }
+body.esconde-cursor #voltar-indice { opacity: .18; }
+
+/* fora do pódio: tela única com todo mundo que não ficou entre os 3, e quem votou em cada um */
+.slide.resto { padding: 0; }
+.rs-wrap { --k: 1; display: flex; flex-direction: column; align-items: center; gap: 26px; transform: scale(var(--k)); transform-origin: 50% 50%; }
+.rs-cab { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rs-cab .cat-mini { font: 600 22px var(--caps); letter-spacing: .4em; text-transform: uppercase; color: var(--apagado); }
+.rs-titulo { font: 700 64px/1.05 var(--caps); letter-spacing: .05em; }
+.rs-grade { display: grid; grid-template-columns: repeat(var(--cols), 520px); gap: 18px 22px; justify-content: center; }
+.rs-card { display: flex; gap: 20px; align-items: flex-start; text-align: left; padding: 16px 18px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(40, 30, 18, .78), rgba(12, 9, 7, .78)); border: 1px solid rgba(217, 180, 90, .22);
+  box-shadow: 0 18px 40px -20px #000; }
+.rs-card .arco { --w: 104px; flex: none; box-shadow: 0 12px 24px -12px #000; }
+.rs-card .arco .monograma span { font-size: 54px; }
+.rs-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rs-nome { font: 700 30px/1.1 var(--caps); color: var(--creme); display: flex; gap: 12px; align-items: baseline; }
+.rs-nome b { font: 700 26px var(--caps); color: var(--ouro); flex: none; }
+.rs-sub { font: italic 400 21px var(--serif); color: var(--apagado); }
+.rs-valor { font: 600 22px var(--serif); color: var(--ouro-claro); }
+.rs-votos { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+.rs-votos em { font: italic 400 21px var(--serif); color: var(--apagado); }
+.rs-v { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px;
+  background: rgba(255, 255, 255, .06); font: 600 17px var(--serif); color: var(--creme); }
+.rs-v img, .rs-v b { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; flex: none;
+  display: grid; place-items: center; font: 700 15px var(--caps); background: #2a2118; box-shadow: 0 0 0 2.5px var(--anel); }
+.rs-v i { font-style: normal; }
+.rs-v.r1 { --anel: var(--ouro); } .rs-v.r2 { --anel: var(--prata); } .rs-v.r3 { --anel: var(--bronze); }
+.rs-legenda { display: flex; align-items: center; gap: 14px; font: italic 400 22px var(--serif); color: #cdbf9f;
+  padding: 6px 18px; border-radius: 999px; background: rgba(12, 9, 7, .72); }
+.rs-legenda .rs-v::before { content: ''; width: 20px; height: 20px; border-radius: 50%; margin: 3px 2px 3px 5px; box-shadow: 0 0 0 2.5px var(--anel); }
+
+/* índice: todas as categorias e seus passos */
+.slide.indice { padding: 0; justify-content: flex-start; }
+.ix-rola { position: absolute; inset: 0; overflow-y: auto; padding: 70px 110px 90px; scrollbar-width: thin; scrollbar-color: var(--ouro-escuro) transparent; }
+.ix-topo { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 44px; }
+.ix-marca { font: 700 84px/1 var(--caps); letter-spacing: .06em; color: var(--creme); }
+.ix-sub { font: italic 400 30px var(--serif); color: var(--apagado); }
+.ix-acoes { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 18px; }
+.ix-play { font: 700 32px var(--caps); letter-spacing: .1em; color: #1a1206; cursor: pointer; padding: 18px 46px; border: 0; border-radius: 999px;
+  background: var(--gradiente-ouro); background-size: 220% 100%; box-shadow: 0 16px 40px -14px rgba(217, 180, 90, .6); transition: transform .2s, filter .2s; }
+.ix-play:hover { transform: scale(1.04); filter: brightness(1.1); }
+.ix-outros { display: flex; gap: 10px; }
+.slide.indice button { font-family: inherit; cursor: pointer; }
+.ix-outros button, .ix-passos button { font: 600 17px var(--serif); color: var(--creme); padding: 5px 14px; border-radius: 999px;
+  border: 1px solid rgba(217, 180, 90, .35); background: rgba(255, 255, 255, .04); transition: background .15s, border-color .15s; }
+.ix-outros button:hover, .ix-passos button:hover { background: rgba(217, 180, 90, .22); border-color: var(--ouro); }
+.ix-passos button.ix-resto { border-style: dashed; }
+.ix-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.ix-cat { display: flex; gap: 18px; padding: 16px; border-radius: 16px; text-align: left;
+  background: linear-gradient(160deg, rgba(40, 30, 18, .7), rgba(12, 9, 7, .7)); border: 1px solid rgba(217, 180, 90, .2); }
+.ix-capa { flex: none; width: 112px; height: 112px; border-radius: 12px; overflow: hidden; padding: 0; border: 1px solid rgba(217, 180, 90, .4);
+  background: #1a140e; display: grid; place-items: center; }
+.ix-capa img { width: 100%; height: 100%; object-fit: cover; }
+.ix-capa span { font: 700 44px var(--caps); color: var(--ouro); }
+.ix-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ix-txt small { font: 600 14px var(--caps); letter-spacing: .2em; text-transform: uppercase; color: var(--apagado); }
+.ix-nome { font: 700 26px/1.15 var(--caps) !important; color: var(--ouro-claro); text-align: left; padding: 0; border: 0; background: none; }
+.ix-nome:hover { color: #fff; }
+.ix-passos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ix-rodape { margin-top: 40px; text-align: center; font: italic 400 22px var(--serif); color: var(--apagado); }

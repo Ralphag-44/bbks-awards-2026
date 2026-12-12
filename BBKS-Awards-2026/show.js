@@ -13,6 +13,9 @@ const SUSPENSE_MS = 2700;   // duração do rufar antes de revelar
 const PODIO_MS = 2800;      // no 1º lugar, quando o 2º e o 3º aparecem dos lados
 // vídeo da intro ("Está na hora"), tocado logo depois do slide de abertura; ao terminar, vai para a 1ª categoria
 const INTRO = 'externos/intro/saida/hora.mp4';
+// versão "arquivo" (a do GitHub Pages): começa num índice com todas as categorias, tem um botão
+// de voltar ao índice em toda tela e, antes do 3º lugar, uma tela com quem ficou fora do pódio
+const ARQUIVO = !!window.BBK_ARQUIVO || /arquivo/.test(location.search);
 const VOL_INTRO = 0.9;
 
 /* ---------------- palco escalado ---------------- */
@@ -130,14 +133,29 @@ const padrao = (c) => [
   ...c.podio.map((g) => ({ tipo: 'revela', c, g })),
 ];
 const slides = [];
+// indicados fora do pódio: por colocação (sem voto no fim), com quem votou em cada um
+const naoSobe = new Set(['ouro']);   // o Babaca de Ouro já revela as 11 colocações
+function foraDoPodio(c) {
+  const podio = new Set(c.podio.flatMap((g) => g.quem.map((q) => q.nome)));
+  return c.indicados.filter((i) => !podio.has(i.nome))
+    .sort((a, b) => (a.pos ?? 99) - (b.pos ?? 99) || (b.pts || 0) - (a.pts || 0) || a.nome.localeCompare(b.nome));
+}
+
 function montaLista() {
+  if (ARQUIVO) slides.push({ tipo: 'indice', menu: true, rotulo: 'Índice' });
   slides.push({ tipo: 'abertura', menu: true, rotulo: 'Abertura' });
   slides.push({ tipo: 'intro', menu: true, rotulo: 'Intro (vídeo)' });
   slides.push({ tipo: 'cerimonia' });   // depois do vídeo: a cerimônia começa (antes da 1ª categoria)
   for (const c of DADOS.categorias) {
     const tema = TEMAS[TEMA_DE[c.id]];
     const lista = tema && tema.slides ? tema.slides(c, padrao) : padrao(c);
+    const temLista = lista.some((x) => x.tipo === 'lista');   // o tema já mostra o ranking inteiro
     for (const s of lista) {
+      if (ARQUIVO && s.tipo.startsWith('revela') && !temLista)
+        for (const cc of [s.c, s.c2]) {
+          if (!cc || naoSobe.has(cc.id) || slides.some((x) => x.tipo === 'resto' && x.c === cc) || !foraDoPodio(cc).length) continue;
+          slides.push({ tipo: 'resto', c: cc, tema, classe: s.classe });
+        }
       slides.push({ tema, ...s });
       // imagem própria da categoria logo depois do título
       if (s.menu) for (const cc of [s.c, s.c2]) if (cc && cc.imagem) slides.push({ tipo: 'imagem', c: cc, tema, classe: s.classe });
@@ -154,6 +172,8 @@ function monta(s) {
       <div class="img-legenda ouro sobe" style="--d:.4">${esc(s.c.titulo)}</div>`;
     return el;
   }
+  if (s.tipo === 'resto') { montaResto(el, s); return el; }
+  if (s.tipo === 'indice') { montaIndice(el); return el; }
   if (s.tema && s.tema.monta && s.tema.monta(el, s)) return el;
   if (s.tipo === 'intro') {
     el.innerHTML = `<video class="intro-video" src="${esc(INTRO)}" preload="auto" playsinline></video>`;
@@ -223,6 +243,82 @@ function monta(s) {
     el.classList.add('abertura');
   }
   return el;
+}
+
+/* ---------------- versão arquivo: fora do pódio e índice ---------------- */
+function montaResto(el, s) {
+  const L = foraDoPodio(s.c), n = L.length;
+  const cols = n <= 2 ? n : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  const votos = (ind) => {
+    const v = [...(ind.votos || [])].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+    if (v.length) return v.map(([q, r]) => `<span class="rs-v r${r}" title="votou em ${r}º">${fotoPessoa(q)}<i>${esc(q)}</i></span>`).join('');
+    return s.c.tipo === 'extra' ? '' : '<em>nenhum voto</em>';
+  };
+  el.classList.add('resto');
+  el.innerHTML = `<div class="rs-wrap">
+    <div class="rs-cab">
+      <div class="cat-mini sobe" style="--d:0">${esc(s.c.titulo)}</div>
+      <div class="rs-titulo ouro sobe" style="--d:.15">Fora do pódio</div>
+    </div>
+    <div class="rs-grade" style="--cols:${cols}">${L.map((ind, k) => {
+      const sub = subtitulo(ind);
+      return `<div class="rs-card sobe" style="--d:${(0.3 + k * 0.06).toFixed(2)}">
+        ${arco(ind, 104)}
+        <div class="rs-info">
+          <div class="rs-nome"><b>${ind.pos ? `${ind.pos}º` : '—'}</b>${esc(ind.nome)}</div>
+          ${sub ? `<div class="rs-sub">${esc(sub)}</div>` : ''}
+          ${ind.alvo ? `<div class="rs-sub">puxa o saco de <b>${esc(ind.alvo)}</b></div>` : ''}
+          <div class="rs-valor">${esc(ind.valor || '')}</div>
+          <div class="rs-votos">${votos(ind)}</div>
+        </div></div>`;
+    }).join('')}</div>
+    ${L.some((i) => i.votos && i.votos.length) ? `<div class="rs-legenda sobe" style="--d:.8">quem votou:
+      <span class="rs-v r1"><i>em 1º</i></span><span class="rs-v r2"><i>em 2º</i></span><span class="rs-v r3"><i>em 3º</i></span></div>` : ''}
+  </div>`;
+}
+// depois de entrar na tela: encolhe o conteúdo se não couber no palco
+function encaixaResto(el) {
+  const w = el.querySelector('.rs-wrap'); if (!w) return;
+  const k = Math.min(1, 1010 / w.offsetHeight, 1820 / w.offsetWidth);
+  w.style.setProperty('--k', k.toFixed(3));
+}
+
+function montaIndice(el) {
+  const grupos = [];
+  slides.forEach((s, i) => {
+    if (s.tipo === 'indice') return;
+    if (s.menu || !grupos.length) grupos.push({ s, itens: [] });
+    grupos[grupos.length - 1].itens.push(i);
+  });
+  const inicio = slides.findIndex((s) => s.tipo === 'abertura');
+  const passos = (g) => g.itens.filter((i) => slides[i].tipo !== 'imagem')
+    .map((i) => `<button data-i="${i}" class="${slides[i].tipo === 'resto' ? 'ix-resto' : ''}">${esc(rotuloPasso(slides[i]))}</button>`).join('');
+  const cartaoCat = (g) => {
+    const c = g.s.c, img = c.imagem || (g.s.c2 && g.s.c2.imagem);
+    const n = c.kicker.replace(/^Categoria (\d+) de \d+$/, '$1');
+    return `<div class="ix-cat">
+      <button class="ix-capa" data-i="${g.itens[0]}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span>${esc(n.length > 3 ? '★' : n)}</span>`}</button>
+      <div class="ix-txt"><small>${esc(c.kicker)}</small><button class="ix-nome" data-i="${g.itens[0]}">${esc(g.s.rotulo || c.titulo)}</button>
+        <div class="ix-passos">${passos(g)}</div></div></div>`;
+  };
+  const outros = grupos.filter((g) => !g.s.c).map((g) => g.itens.map((i) =>
+    `<button data-i="${i}">${esc(slides[i].rotulo || rotuloPasso(slides[i]))}</button>`).join('')).join('');
+  el.classList.add('indice');
+  el.innerHTML = `<div class="ix-rola">
+    <div class="ix-topo">
+      <div class="ix-marca"><span class="ouro">BBKS</span> Awards 2026</div>
+      <div class="ix-sub">Todas as categorias · clique numa para ir direto, ou num passo dela</div>
+      <div class="ix-acoes"><button class="ix-play" data-i="${inicio}">▶ Ver premiação normal</button><div class="ix-outros">${outros}</div></div>
+    </div>
+    <div class="ix-grade">${grupos.filter((g) => g.s.c).map(cartaoCat).join('')}</div>
+    <div class="ix-rodape">setas ou clique avançam · ⌂ volta para cá · F tela cheia · H controles</div>
+  </div>`;
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();   // clicar no índice não avança o slide
+    som.ativa(); musica.destrava();
+    const b = e.target.closest('button[data-i]');
+    if (b) vai(+b.dataset.i, { toca: true });
+  });
 }
 
 const fotoPessoa = (nome) => {
@@ -572,7 +668,8 @@ const musica = (() => {
 // qual música cada slide pede
 function musicaDe(s) {
   if (['abertura', 'cerimonia'].includes(s.tipo)) return 'cerimonia';   // Zuar e Beber — Henrique & Diego
-  if (s.tipo === 'intro') return 'pausa';   // pausa no vídeo e volta do mesmo ponto no "Bem-vindos ao BBKS"
+  if (s.tipo === 'intro') return 'pausa';
+  if (s.tipo === 'indice') return null;   // pausa no vídeo e volta do mesmo ponto no "Bem-vindos ao BBKS"
   if (s.tipo === 'fim') return 'fim';   // Farra, Pinga e Foguete — Bruno & Barretto
   if ('musica' in s) return s.musica;   // o slide escolhe (Babaca de Ouro: música da pessoa)
   // Feliz & Triste são anunciados juntos: uma faixa só (Happy emendado no SAD!) do título ao 1º lugar
@@ -680,7 +777,9 @@ function vai(i, { pular = false, toca = false } = {}) {
   void el.offsetWidth;
   requestAnimationFrame(() => el.classList.add('entra'));
 
-  document.body.classList.toggle('na-abertura', ['abertura', 'fim', 'cerimonia'].includes(s.tipo));
+  document.body.classList.toggle('na-abertura', ['abertura', 'fim', 'cerimonia', 'indice'].includes(s.tipo));
+  document.body.classList.toggle('no-indice', s.tipo === 'indice');
+  if (s.tipo === 'resto') encaixaResto(el);
   document.body.classList.toggle('foco', s.tipo.startsWith('revela'));
   document.body.classList.toggle('na-intro', s.tipo === 'intro');
   const classe = s.classe || (s.tema && s.tema.classe) || '';
@@ -698,7 +797,7 @@ function vai(i, { pular = false, toca = false } = {}) {
 
   const ctx = { frente, pular: !toca && (!frente || pular) };
   admin.marca();
-  if (s.tipo !== 'imagem' && s.tema && s.tema.entra && s.tema.entra(el, s, ctx)) return;
+  if (!['imagem', 'resto'].includes(s.tipo) && s.tema && s.tema.entra && s.tema.entra(el, s, ctx)) return;
   if (s.tipo.startsWith('revela')) {
     if (ctx.pular) revelar(el, s, true);
     else suspense(el, s);
@@ -721,7 +820,7 @@ function avanca() {
     if (v && v.paused && v.currentTime < 0.5 && !v.ended) { v.play().catch(() => {}); return; }
   }
   const s = slides[atual];
-  if (s && s.tipo !== 'imagem' && s.tema && s.tema.adianta && s.tema.adianta(elAtual, s)) return;
+  if (s && !['imagem', 'resto'].includes(s.tipo) && s.tema && s.tema.adianta && s.tema.adianta(elAtual, s)) return;
   // num pódio ainda em suspense, avançar revela na hora
   if (s && s.tipo.startsWith('revela') && !elAtual.classList.contains('revelado')) {
     timers.forEach(clearTimeout); timers = [];
@@ -736,15 +835,17 @@ function avanca() {
 }
 
 /* ---------------- modo admin: pular para qualquer passo de qualquer categoria ---------------- */
+const PASSO = { intro: 'Vídeo', cerimonia: 'Cerimônia', abertura: 'Abertura', fim: 'Encerramento', categoria: 'Título', 'categoria-duplo': 'Título', lista: 'Lista completa', apuracao: 'Apuração', fita: 'Transição secreta', indice: 'Índice' };
+function rotuloPasso(s) {
+  if (s.passo) return s.passo;
+  if (s.tipo === 'resto') return s.c2 || /tema-duplo/.test(s.classe || '') ? `Fora do pódio · ${s.c.id === 'feliz' ? 'feliz' : s.c.id === 'triste' ? 'triste' : s.c.titulo}` : 'Fora do pódio';
+  if (s.tipo.startsWith('revela')) return `${s.g ? s.g.pos : s.p}º lugar`;
+  if (s.tipo === 'indicados') return /tema-triste/.test(s.classe || '') ? 'Indicados · triste' : /tema-feliz/.test(s.classe || '') ? 'Indicados · feliz' : 'Indicados';
+  return PASSO[s.tipo] || s.tipo;
+}
 const admin = (() => {
   let caixa = null;
-  const PASSO = { intro: 'Vídeo', cerimonia: 'Cerimônia', abertura: 'Abertura', fim: 'Encerramento', categoria: 'Título', 'categoria-duplo': 'Título', lista: 'Lista completa', apuracao: 'Apuração', fita: 'Transição secreta' };
-  const rotulo = (s) => {
-    if (s.passo) return s.passo;
-    if (s.tipo.startsWith('revela')) return `${s.g ? s.g.pos : s.p}º lugar`;
-    if (s.tipo === 'indicados') return /tema-triste/.test(s.classe || '') ? 'Indicados · triste' : /tema-feliz/.test(s.classe || '') ? 'Indicados · feliz' : 'Indicados';
-    return PASSO[s.tipo] || s.tipo;
-  };
+  const rotulo = rotuloPasso;
   function monta() {
     const grupos = [];
     slides.forEach((s, i) => { if (s.menu || !grupos.length) grupos.push({ s, itens: [] }); grupos[grupos.length - 1].itens.push(i); });
@@ -826,6 +927,7 @@ addEventListener('keydown', (e) => {
   if (k === 'a' || k === 'A') return admin.alterna();
   if (admin.aberto()) return;
   if (k === 'm' || k === 'M') return abreMenu();
+  if (ARQUIVO && (k === 'i' || k === 'I')) { menu.hidden = true; ajuda.hidden = true; return vai(0, { toca: true }); }
   if (k === 'h' || k === 'H' || k === '?') { ajuda.hidden = !ajuda.hidden; menu.hidden = true; admin.fecha(); return; }
   if (!menu.hidden || !ajuda.hidden) return;
   if (['ArrowRight', ' ', 'PageDown', 'Enter', 'ArrowDown'].includes(k)) { e.preventDefault(); if (!segura(liberou)) avanca(); }
@@ -866,6 +968,13 @@ window.BBK = {
 // os temas são carregados depois deste arquivo; a lista só é montada quando todos estão registrados
 addEventListener('DOMContentLoaded', () => {
   montaLista();
+  if (ARQUIVO) {
+    document.body.classList.add('arquivo');
+    const b = document.createElement('button');
+    b.id = 'voltar-indice'; b.title = 'Voltar ao índice (I)'; b.innerHTML = '⌂ <span>Índice</span>';
+    b.addEventListener('click', (e) => { e.stopPropagation(); som.ativa(); musica.destrava(); vai(0, { toca: true }); });
+    palco.appendChild(b);
+  }
   montaMenu();
   admin.monta();
   if (DADOS.sorteio) {
