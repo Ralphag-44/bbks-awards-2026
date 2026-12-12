@@ -20,9 +20,16 @@ const VOL_INTRO = 0.9;
 
 /* ---------------- palco escalado ---------------- */
 const palco = $('#palco');
+// "girado": o palco gira 90° para ver deitado com o celular em pé (rotação travada)
+const girado = () => document.body.classList.contains('girado');
 function ajusta() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-  palco.style.transform = `translate(-50%, -50%) scale(${s})`;
+  if (girado()) {
+    const s = Math.min(innerHeight / 1920, innerWidth / 1080);
+    palco.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${s})`;
+  } else {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    palco.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
 }
 addEventListener('resize', ajusta);
 ajusta();
@@ -283,7 +290,11 @@ function encaixaResto(el) {
   w.style.setProperty('--k', k.toFixed(3));
 }
 
+// o índice é uma página própria por cima do palco (rola e se ajusta a qualquer tela, inclusive celular);
+// o slide "indice" no palco fica só com o fundo
 function montaIndice(el) {
+  el.classList.add('indice');
+  if ($('#indice')) return;
   const grupos = [];
   slides.forEach((s, i) => {
     if (s.tipo === 'indice') return;
@@ -297,28 +308,33 @@ function montaIndice(el) {
     const c = g.s.c, img = c.imagem || (g.s.c2 && g.s.c2.imagem);
     const n = c.kicker.replace(/^Categoria (\d+) de \d+$/, '$1');
     return `<div class="ix-cat">
-      <button class="ix-capa" data-i="${g.itens[0]}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span>${esc(n.length > 3 ? '★' : n)}</span>`}</button>
+      <button class="ix-capa" data-i="${g.itens[0]}" aria-label="${esc(g.s.rotulo || c.titulo)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span>${esc(n.length > 3 ? '★' : n)}</span>`}</button>
       <div class="ix-txt"><small>${esc(c.kicker)}</small><button class="ix-nome" data-i="${g.itens[0]}">${esc(g.s.rotulo || c.titulo)}</button>
         <div class="ix-passos">${passos(g)}</div></div></div>`;
   };
   const outros = grupos.filter((g) => !g.s.c).map((g) => g.itens.map((i) =>
     `<button data-i="${i}">${esc(slides[i].rotulo || rotuloPasso(slides[i]))}</button>`).join('')).join('');
-  el.classList.add('indice');
-  el.innerHTML = `<div class="ix-rola">
-    <div class="ix-topo">
+  const ix = document.createElement('div');
+  ix.id = 'indice';
+  ix.innerHTML = `<div class="ix-pagina">
+    <header class="ix-topo">
       <div class="ix-marca"><span class="ouro">BBKS</span> Awards 2026</div>
-      <div class="ix-sub">Todas as categorias · clique numa para ir direto, ou num passo dela</div>
+      <div class="ix-sub">Todas as categorias · toque numa para ir direto, ou num passo dela</div>
       <div class="ix-acoes"><button class="ix-play" data-i="${inicio}">▶ Ver premiação normal</button><div class="ix-outros">${outros}</div></div>
-    </div>
-    <div class="ix-grade">${grupos.filter((g) => g.s.c).map(cartaoCat).join('')}</div>
-    <div class="ix-rodape">setas ou clique avançam · ⌂ volta para cá · F tela cheia · H controles</div>
+    </header>
+    <main class="ix-grade">${grupos.filter((g) => g.s.c).map(cartaoCat).join('')}</main>
+    <footer class="ix-rodape">
+      <span class="so-tela">setas ou clique avançam · ⌂ volta para cá · F tela cheia · H controles</span>
+      <span class="so-toque">toque à direita avança · à esquerda volta · deslize para os lados · ⌂ volta para cá</span>
+    </footer>
   </div>`;
-  el.addEventListener('click', (e) => {
-    e.stopPropagation();   // clicar no índice não avança o slide
+  ix.addEventListener('click', (e) => {
+    e.stopPropagation();   // tocar no índice não avança o slide
     som.ativa(); musica.destrava();
     const b = e.target.closest('button[data-i]');
     if (b) vai(+b.dataset.i, { toca: true });
   });
+  document.body.appendChild(ix);
 }
 
 const fotoPessoa = (nome) => {
@@ -939,10 +955,29 @@ addEventListener('keydown', (e) => {
   else if (k === 'n' || k === 'N') aviso(musica.alterna() ? 'Música ligada' : 'Música desligada');
   else if (k === 'b' || k === 'B' || k === '.') document.body.classList.toggle('preto');
 });
-$('#tela').addEventListener('click', () => {
+const toque = matchMedia('(hover: none), (pointer: coarse)');
+let deslizou = false;
+$('#tela').addEventListener('click', (e) => {
   som.ativa(); const liberou = musica.destrava();
-  if (menu.hidden && ajuda.hidden && !admin.aberto() && !segura(liberou)) avanca();
+  if (deslizou) { deslizou = false; return; }
+  if (!menu.hidden || !ajuda.hidden || admin.aberto()) return;
+  // no celular: tocar no terço esquerdo volta (girado: no terço de cima)
+  if (toque.matches && (girado() ? e.clientY < innerHeight * 0.3 : e.clientX < innerWidth * 0.3)) return vai(atual - 1);
+  if (!segura(liberou)) avanca();
 });
+let toqueIni = null;
+$('#tela').addEventListener('touchstart', (e) => { const t = e.touches[0]; toqueIni = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive: true });
+$('#tela').addEventListener('touchend', (e) => {
+  if (!toqueIni) return;
+  const t = e.changedTouches[0];
+  let dx = t.clientX - toqueIni[0], dy = t.clientY - toqueIni[1];
+  if (girado()) [dx, dy] = [dy, -dx];
+  toqueIni = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  deslizou = true; setTimeout(() => { deslizou = false; }, 400);
+  if (!menu.hidden || !ajuda.hidden || admin.aberto()) return;
+  if (dx < 0) avanca(); else vai(atual - 1);
+}, { passive: true });
 // no slide 1, se o navegador tinha bloqueado o som, o 1º toque só liga a música (não pula para a intro)
 function segura(liberou) {
   if (!liberou || slides[atual]?.tipo !== 'abertura') return false;
@@ -974,6 +1009,28 @@ addEventListener('DOMContentLoaded', () => {
     b.id = 'voltar-indice'; b.title = 'Voltar ao índice (I)'; b.innerHTML = '⌂ <span>Índice</span>';
     b.addEventListener('click', (e) => { e.stopPropagation(); som.ativa(); musica.destrava(); vai(0, { toca: true }); });
     palco.appendChild(b);
+    const ctl = document.createElement('div');
+    ctl.id = 'controles';
+    ctl.innerHTML = `<button data-a="volta" aria-label="Voltar">‹</button><button data-a="indice" aria-label="Índice">⌂</button>`
+      + `<button data-a="avanca" aria-label="Avançar">›</button>`
+      + (document.fullscreenEnabled ? `<button data-a="cheia" aria-label="Tela cheia">⛶</button>` : '')
+      + `<button data-a="gira" aria-label="Girar a tela">⟳</button>`;
+    ctl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      som.ativa(); musica.destrava();
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'volta') vai(atual - 1);
+      else if (a === 'avanca') avanca();
+      else if (a === 'indice') vai(0, { toca: true });
+      else if (a === 'cheia') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+      else if (a === 'gira') { document.body.classList.toggle('girado'); ajusta(); }
+    });
+    document.body.appendChild(ctl);
+    const gire = document.createElement('div');
+    gire.id = 'gire'; gire.innerHTML = '<b>⟳</b> Gire o celular para ver em tela cheia';
+    document.body.appendChild(gire);
+    // deitou o celular de verdade: desfaz o giro manual
+    matchMedia('(orientation: landscape)').addEventListener('change', (e) => { if (e.matches) { document.body.classList.remove('girado'); ajusta(); } });
   }
   montaMenu();
   admin.monta();
@@ -990,5 +1047,5 @@ addEventListener('DOMContentLoaded', () => {
   vai(Number.isFinite(inicio) && inicio >= 0 && inicio < slides.length ? inicio : 0, { pular: !congela });
   if (congela) limpaTimers();
   if (/admin/.test(location.search)) setTimeout(() => admin.abre(), DADOS.sorteio ? 600 : 50);
-  else setTimeout(() => aviso('H mostra os controles · A modo admin'), 1200);
+  else if (!(ARQUIVO && atual === 0)) setTimeout(() => aviso(toque.matches ? 'Toque à direita avança · à esquerda volta' : 'H mostra os controles · A modo admin'), 1200);
 });
