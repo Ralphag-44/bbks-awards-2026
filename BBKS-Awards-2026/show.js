@@ -22,6 +22,16 @@ const VOL_INTRO = 0.9;
 const palco = $('#palco');
 // "girado": o palco gira 90° para ver deitado com o celular em pé (rotação travada)
 const girado = () => document.body.classList.contains('girado');
+// celular em pé: os slides (16:9) já aparecem deitados ocupando a tela; é só virar o aparelho.
+// O botão ⟳ liga/desliga na mão até a próxima mudança de orientação. O índice nunca gira.
+let giroManual = null;
+function atualizaGiro() {
+  if (!ARQUIVO) return;
+  const noIndice = slides[atual]?.tipo === 'indice';
+  const auto = matchMedia('(hover: none), (pointer: coarse)').matches && matchMedia('(orientation: portrait)').matches;
+  const g = !noIndice && (giroManual ?? auto);
+  if (g !== girado()) { document.body.classList.toggle('girado', g); ajusta(); }
+}
 function ajusta() {
   if (girado()) {
     const s = Math.min(innerHeight / 1920, innerWidth / 1080);
@@ -795,6 +805,8 @@ function vai(i, { pular = false, toca = false } = {}) {
 
   document.body.classList.toggle('na-abertura', ['abertura', 'fim', 'cerimonia', 'indice'].includes(s.tipo));
   document.body.classList.toggle('no-indice', s.tipo === 'indice');
+  if (s.tipo === 'indice') giroManual = null;
+  atualizaGiro();
   if (s.tipo === 'resto') encaixaResto(el);
   document.body.classList.toggle('foco', s.tipo.startsWith('revela'));
   document.body.classList.toggle('na-intro', s.tipo === 'intro');
@@ -1023,14 +1035,14 @@ addEventListener('DOMContentLoaded', () => {
       else if (a === 'avanca') avanca();
       else if (a === 'indice') vai(0, { toca: true });
       else if (a === 'cheia') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-      else if (a === 'gira') { document.body.classList.toggle('girado'); ajusta(); }
+      else if (a === 'gira') { giroManual = !girado(); atualizaGiro(); }
     });
     document.body.appendChild(ctl);
     const gire = document.createElement('div');
     gire.id = 'gire'; gire.innerHTML = '<b>⟳</b> Gire o celular para ver em tela cheia';
     document.body.appendChild(gire);
     // deitou o celular de verdade: desfaz o giro manual
-    matchMedia('(orientation: landscape)').addEventListener('change', (e) => { if (e.matches) { document.body.classList.remove('girado'); ajusta(); } });
+    matchMedia('(orientation: portrait)').addEventListener('change', () => { giroManual = null; atualizaGiro(); });
   }
   montaMenu();
   admin.monta();

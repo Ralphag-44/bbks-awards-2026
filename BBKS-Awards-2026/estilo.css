@@ -464,6 +464,10 @@ body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     body.arquivo:not(.girado) #gire { position: fixed; z-index: 45; left: 0; right: 0; top: max(18px, env(safe-area-inset-top)); display: block;
       text-align: center; font: italic 400 18px var(--serif); color: var(--apagado); padding: 0 16px; }
     #gire b { font-style: normal; color: var(--ouro); margin-right: 6px; }
-    body.girado #controles { opacity: .6; }
+    /* girado: a barra acompanha o slide (fica na beirada que é o "embaixo" do slide deitado) */
+    /* = a barra em pé do celular deitado, girada: vira uma fila na faixa livre de baixo, com os ícones girados */
+    body.arquivo.girado #controles { flex-direction: row-reverse; left: 50%; top: auto; bottom: max(8px, env(safe-area-inset-bottom));
+      transform: translateX(-50%); opacity: .75; }
+    body.girado #controles button { width: 46px; height: 46px; font-size: 24px; transform: rotate(90deg); }
   }
 }
